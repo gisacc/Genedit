@@ -35,12 +35,13 @@ class Aggiungi_persona : public QDialog
     Q_OBJECT
 
 public:
-    explicit Aggiungi_persona(QWidget *parent = nullptr,QStringList={""},GestDbase* database=nullptr);
+    explicit Aggiungi_persona(QWidget *parent = nullptr, const QStringList &argString = {}, GestDbase* database = nullptr);
     ~Aggiungi_persona();
-    Ui::Aggiungi_persona *c_ui;
+
+private:
     QStringList dati_genitore;
     QString Codice,codicepartner,codicep,codicem,codiceAna,partner,collat;
-    QString Path_corrente,Path_foto;
+    QString Path_corrente,Path_foto,path_archivio_documenti;
     QStringList codice_coniuge;
     QList <QLineEdit*> data_edit;
     QList <QLineEdit*> luogo;
@@ -48,10 +49,8 @@ public:
     QList <QLineEdit*> nazione;
     QList <QTextEdit*> nota;
     GestDbase *imp_dbase;
-
-private:
+    Ui::Aggiungi_persona *c_ui;
     bool matrimonio_nuovo;
-    QMessageBox msgBox;
     QStringList dati_anagrafica_pre,dati_anagrafica_post;
     QStringList dati_matrimonio_pre,dati_matrimonio_post;
     QString residenza_pre,residenza_post;
@@ -60,20 +59,14 @@ private:
     void view_anagrafica(void);
     void view_residence(void);
     void view_work(void);
-    void view_sons(QString,QString);
+    void view_sons(const QString &codice_padre, const QString &codice_madre);
     void view_siblings(void);
     void view_marriage_sons(void);
     void view_doc(void);
     void colora(void);
     QStringList cerca_dati_anagrafici(QString);
     void view_foto(int);
-//    void salva_residenza();
-//    void save_anag();
-//    void salva_matrimonio();
-//    void salva_lavoro();
-//    void salva_documenti();
     void salva_foto();
-    QString path_archivio_documenti;
     void rimuovi_file_foto_esistenti();
 
 private slots:

@@ -17,7 +17,6 @@
  */
 #ifndef ADD_GENITORI_H
 #define ADD_GENITORI_H
-//#include <QSqlDatabase>
 #include <QDialog>
 #include "gestdbase.h"
 
@@ -30,16 +29,21 @@ class add_genitori : public QDialog
     Q_OBJECT
 
 public:
-    explicit add_genitori(QWidget *parent = nullptr, QString codiceAn="0",QString codiceFiglio="0",GestDbase* database=nullptr);
+    explicit add_genitori(QWidget *parent = nullptr, const QString &codiceAn="0",const QString &codiceFiglio="0",GestDbase* database=nullptr);
     ~add_genitori();
-    Ui::add_genitori *g_ui;
+    int getRigaSelezionata() const;
+    QString getCodicePadre() const;
+    QString getCodiceMadre() const;
 
 private:
     GestDbase* imp_dbase;
-    void riempi_tabella(void);
+    void riempi_tabella();
+    void accept();
     QString codiceAna;
     QString codiceFiglio;
-
+    Ui::add_genitori *g_ui;
+    QString m_codicePadre;
+    QString m_codiceMadre;
 };
 
 #endif // ADD_GENITORI_H

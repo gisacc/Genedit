@@ -18,14 +18,15 @@
 
 #include "add_genitori.h"
 #include "ui_add_genitori.h"
-#include <QSqlDatabase>
-#include <QSqlQuery>
-#include <QSqlError>
-#include <QMessageBox>
+#include "constants.h"
+//#include <QSqlDatabase>
+//#include <QSqlQuery>
+//#include <QSqlError>
+//#include <QMessageBox>
 #include <QDebug>
-#include "gestdbase.h"
+//#include "gestdbase.h"
 
-add_genitori::add_genitori(QWidget *parent,QString codiceAn,QString codiceF,GestDbase* database) :
+add_genitori::add_genitori(QWidget *parent,const QString &codiceAn,const QString &codiceF,GestDbase* database) :
     QDialog(parent),
     g_ui(new Ui::add_genitori)
 {
@@ -51,6 +52,11 @@ add_genitori::~add_genitori()
 
 void add_genitori::riempi_tabella(void)
 {
+    if (!imp_dbase)
+    {
+        dialog_chiedi2("ERRORE CRITICO","Il puntatore imp_dbase è NULL in add_genitori::riempi_tabella!");
+        return;
+    }
     QStringList coniuge=imp_dbase->retrieveTableParents(codiceAna,codiceFiglio);
     int lunghezza=coniuge.count();
     int numeroRighe=lunghezza/2;
@@ -58,12 +64,40 @@ void add_genitori::riempi_tabella(void)
     int riga=0;
     for(int i = 0; i < (lunghezza); i+=2)
     {
-//        g_ui->tableWidget->setRowCount(riga);
         QTableWidgetItem *itemPadre=new QTableWidgetItem(coniuge[i]);
         g_ui->tableWidget->setItem(riga,0,itemPadre);
-        QTableWidgetItem *itemMadre=new QTableWidgetItem(coniuge[i+1]);
-        g_ui->tableWidget->setItem(riga,1,itemMadre);
+        if (i + 1 < lunghezza)
+        {
+            QTableWidgetItem *itemMadre=new QTableWidgetItem(coniuge[i+1]);
+            g_ui->tableWidget->setItem(riga,1,itemMadre);
+        }
+        else
+        {
+            dialog_chiedi2("ATTENZIONE","Trovato un elemento senza corrispondenza (lista dispari)");
+        }
         riga++;
-//        qDebug() << "Riga " << riga << ":" << coniuge[i] << (i+1 < lunghezza ? coniuge[i+1] : "");
     }
 }
+
+void add_genitori::accept()
+{
+    // Recuperiamo gli elementi selezionati in modo sicuro
+    QList<QTableWidgetItem *> lista = g_ui->tableWidget->selectedItems();
+
+    // Controlliamo che l'utente abbia effettivamente selezionato una riga (quindi 2 celle)
+    if (lista.count() >= 2)
+    {
+        m_codicePadre = lista[0]->text().section(' ', 0, 0);
+        m_codiceMadre = lista[1]->text().section(' ', 0, 0);
+        QDialog::accept(); // Chiude la dialog con il codice QDialog::Accepted
+    }
+    else
+    {
+        // Se non ha selezionato nulla, puoi mostrare un avviso o semplicemente non chiudere
+        dialog_chiedi2("ATTENZIONE","Seleziona una riga prima di confermare.");
+    }
+}
+
+QString add_genitori::getCodicePadre() const { return m_codicePadre; }
+
+QString add_genitori::getCodiceMadre() const { return m_codiceMadre; }
