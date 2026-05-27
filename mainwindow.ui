@@ -1,0 +1,221 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>MainWindow</class>
+ <widget class="QMainWindow" name="MainWindow">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>1010</width>
+    <height>660</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>MainWindow</string>
+  </property>
+  <widget class="QWidget" name="centralwidget">
+   <layout class="QGridLayout" name="gridLayout">
+    <item row="1" column="0">
+     <layout class="QHBoxLayout" name="horizontalLayout">
+      <property name="topMargin">
+       <number>0</number>
+      </property>
+      <property name="bottomMargin">
+       <number>0</number>
+      </property>
+      <item>
+       <spacer name="horizontalSpacer">
+        <property name="orientation">
+         <enum>Qt::Orientation::Horizontal</enum>
+        </property>
+        <property name="sizeHint" stdset="0">
+         <size>
+          <width>40</width>
+          <height>20</height>
+         </size>
+        </property>
+       </spacer>
+      </item>
+      <item>
+       <widget class="QPushButton" name="push_esci">
+        <property name="text">
+         <string>Esci</string>
+        </property>
+       </widget>
+      </item>
+     </layout>
+    </item>
+    <item row="0" column="0">
+     <widget class="QTabWidget" name="tabWidget">
+      <property name="currentIndex">
+       <number>-1</number>
+      </property>
+     </widget>
+    </item>
+   </layout>
+  </widget>
+  <widget class="QMenuBar" name="menubar">
+   <property name="geometry">
+    <rect>
+     <x>0</x>
+     <y>0</y>
+     <width>1010</width>
+     <height>21</height>
+    </rect>
+   </property>
+   <widget class="QMenu" name="menuAlbero_genealogico">
+    <property name="title">
+     <string>Albero genealogico</string>
+    </property>
+    <addaction name="actionNuovo_albero"/>
+    <addaction name="actionApri_albero"/>
+    <addaction name="actionChiudi_albero"/>
+    <addaction name="actionEsporta"/>
+    <addaction name="separator"/>
+    <addaction name="actionEsci"/>
+   </widget>
+   <widget class="QMenu" name="menuStatistiche">
+    <property name="title">
+     <string>Statistiche</string>
+    </property>
+    <addaction name="actionRelazione"/>
+    <addaction name="actionDatiMancanti"/>
+    <addaction name="actionDocumentiMancanti"/>
+   </widget>
+   <widget class="QMenu" name="menuHelp">
+    <property name="title">
+     <string>Help</string>
+    </property>
+    <addaction name="actionHelp"/>
+    <addaction name="actionAbout"/>
+   </widget>
+   <addaction name="menuAlbero_genealogico"/>
+   <addaction name="menuStatistiche"/>
+   <addaction name="menuHelp"/>
+  </widget>
+  <widget class="QStatusBar" name="statusbar"/>
+  <action name="actionNuovo_albero">
+   <property name="text">
+    <string>Nuovo</string>
+   </property>
+   <property name="toolTip">
+    <string>Crea un nuovo albero genealogico</string>
+   </property>
+   <property name="statusTip">
+    <string>Crea un nuovo albero genealogico</string>
+   </property>
+  </action>
+  <action name="actionApri_albero">
+   <property name="text">
+    <string>Apri</string>
+   </property>
+   <property name="toolTip">
+    <string>Apri un albero genealogico presente</string>
+   </property>
+   <property name="statusTip">
+    <string>Apri un albero genealogico presente</string>
+   </property>
+  </action>
+  <action name="actionSalva">
+   <property name="text">
+    <string>Salva</string>
+   </property>
+  </action>
+  <action name="actionSalva_come">
+   <property name="text">
+    <string>Salva come</string>
+   </property>
+  </action>
+  <action name="actionEsporta">
+   <property name="text">
+    <string>Esporta db to csv</string>
+   </property>
+   <property name="toolTip">
+    <string>Esporta il database attuale in un file comma-separated values</string>
+   </property>
+   <property name="statusTip">
+    <string>Esporta il database attuale in un file comma-separated values</string>
+   </property>
+  </action>
+  <action name="actionEsci">
+   <property name="text">
+    <string>Esci</string>
+   </property>
+   <property name="toolTip">
+    <string> Esci dalla applicazione</string>
+   </property>
+   <property name="statusTip">
+    <string> Esci dalla applicazione</string>
+   </property>
+  </action>
+  <action name="actionAggiungi">
+   <property name="text">
+    <string>Aggiungi</string>
+   </property>
+  </action>
+  <action name="actionCancella">
+   <property name="text">
+    <string>Cancella</string>
+   </property>
+  </action>
+  <action name="actionChiudi_albero">
+   <property name="text">
+    <string>Chiudi</string>
+   </property>
+   <property name="toolTip">
+    <string>Chiudi l'albero genealogio in uso</string>
+   </property>
+   <property name="statusTip">
+    <string>Chiudi l'albero genealogio in us</string>
+   </property>
+  </action>
+  <action name="actionRelazione">
+   <property name="text">
+    <string>Visualizza la relazione genealogica fra due persone dell'albero genealogico</string>
+   </property>
+   <property name="iconText">
+    <string>Visualizza la relazione genealogica fra due persone dell'albero genealogico</string>
+   </property>
+   <property name="toolTip">
+    <string>Visualizza la relazione genealogica fra due persone dell'albero genealogico</string>
+   </property>
+   <property name="statusTip">
+    <string>Visualizza la relazione genealogica fra due persone dell'albero genealogico</string>
+   </property>
+  </action>
+  <action name="actionDatiMancanti">
+   <property name="text">
+    <string>Ricerca persone mancanti di dati</string>
+   </property>
+   <property name="toolTip">
+    <string> (data di nascita, luogo di nascita, etc.)</string>
+   </property>
+   <property name="statusTip">
+    <string>Crea un nuovo albero genealogico</string>
+   </property>
+  </action>
+  <action name="actionDocumentiMancanti">
+   <property name="text">
+    <string>Ricerca persone mancanti di documenti</string>
+   </property>
+   <property name="toolTip">
+    <string> (atti di nascita, etc.)</string>
+   </property>
+   <property name="statusTip">
+    <string>Ricerca persone mancanti di documenti</string>
+   </property>
+  </action>
+  <action name="actionHelp">
+   <property name="text">
+    <string>Help</string>
+   </property>
+  </action>
+  <action name="actionAbout">
+   <property name="text">
+    <string>About</string>
+   </property>
+  </action>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

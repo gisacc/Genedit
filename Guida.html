@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Genedit – Pagina di Aiuto Interattiva</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #2c3e50;
+            max-width: 850px;
+            margin: 0 auto;
+            padding: 30px 20px;
+            background-color: #f8f9fa;
+        }
+        h1 {
+            text-align: center;
+            color: #1e272e;
+            margin-bottom: 35px;
+            font-size: 2.2em;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+        .accordion-item {
+            background-color: #ffffff;
+            border: 1px solid #e1e8ed;
+            border-radius: 8px;
+            margin-bottom: 14px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+            overflow: hidden;
+            transition: all 0.2s ease;
+        }
+        .accordion-item:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+            border-color: #d1d8e0;
+        }
+        /* Intestazione della sezione (Titolo) */
+        .accordion-header {
+            background-color: #2c3e50;
+            color: #ffffff;
+            padding: 16px 20px;
+            font-size: 1.15em;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            user-select: none;
+            transition: background-color 0.2s ease;
+        }
+        .accordion-header:hover {
+            background-color: #1e272e;
+        }
+        /* Indicatore visivo di apertura */
+        .accordion-header::after {
+            content: '►';
+            font-size: 0.85em;
+            transition: transform 0.25s ease;
+            color: #bdc5cd;
+        }
+        /* Quando la sezione è aperta, mostra questo stato */
+        .accordion-item.active .accordion-header {
+            background-color: #1e272e;
+            border-bottom: 1px solid #e1e8ed;
+        }
+        .accordion-item.active .accordion-header::after {
+            transform: rotate(90deg);
+            color: #ffffff;
+        }
+        /* Contenuto inizialmente totalmente NASCOSTO */
+        .accordion-content {
+            display: none;
+            padding: 25px 30px;
+            background-color: #ffffff;
+        }
+        /* Mostra il contenuto solo quando la classe è attiva */
+        .accordion-item.active .accordion-content {
+            display: block;
+        }
+        p {
+            margin-top: 0;
+            margin-bottom: 15px;
+            text-align: justify;
+        }
+        ul, ol {
+            margin-top: 5px;
+            margin-bottom: 15px;
+            padding-left: 22px;
+        }
+        li {
+            margin-bottom: 9px;
+        }
+        strong {
+            color: #0f172a;
+        }
+        .highlight-box {
+            background-color: #f1f5f9;
+            border-left: 4px solid #4b6584;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 0 6px 6px 0;
+            font-size: 0.98em;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Genedit – Manuale Utente Interattivo</h1>
+
+    <div class="accordion-item">
+        <div class="accordion-header">1. Introduzione e Logica degli Alberi</div>
+        <div class="accordion-content">
+            <p>Il programma Genedit permette la gestione di diversi alberi genealogici, distinti fra loro, o che si intersecano.</p>
+            <p>La visualizzazione di un albero genealogico è molto complessa. Per semplificare, ci siamo attenuti alla logica dell’<strong>"Albero principale"</strong> e degli <strong>"Alberi collaterali"</strong>.</p>
+            <ul>
+                <li><strong>L’albero principale:</strong> è quello che contiene gli antenati, con relativi mariti o mogli, figli, ed ulteriori mariti o mogli, quindi solo discendenti diretti.</li>
+                <li><strong>Gli alberi collaterali:</strong> servono per inserire gli eventuali parenti (ad es. i genitori della moglie di un discendente, lo sposo di un secondo matrimonio, gli eventuali figli di questo matrimonio) di cui la persona che fa parte di entrambi gli alberi rappresenta il <em>trait d'union</em>.</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="accordion-item">
+        <div class="accordion-header">2. Primo Avvio e Creazione del Database</div>
+        <div class="accordion-content">
+            <p>Alla prima apertura del programma, si aprirà una finestra di dialogo per l'inizializzazione:</p>
+            <ul>
+                <li>Cliccando su <strong>Esci senza salvare</strong> si uscirà dal programma senza applicare modifiche.</li>
+                <li>Cliccando su <strong>Salva ed Esci</strong> si salverà la struttura del programma, non prima di aver inserito il nome dell’albero genealogico (Es. <em>Famiglia Rossi</em>) e la directory in cui si vuole creare, selezionata cliccando su <strong>Seleziona Directory</strong>. Si potrà direttamente selezionare una directory già esistente, o crearne una nuova.</li>
+            </ul>
+            <p>Salvando, verrà visualizzata una finestra di dialogo che richiede la creazione del database:</p>
+            <ul>
+                <li>Se si vuole continuare, cliccare su <strong>Crea nuovo database</strong>. A questo punto verrà creata una struttura, con due directory, che conterranno eventuali documenti ed immagini, ed il file del database stesso.</li>
+                <li>Se non si vuole continuare, e quindi uscire dall’applicazione, cliccare su <strong>Esci da genedit</strong>.</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="accordion-item">
+        <div class="accordion-header">3. Scheda Anagrafica e Struttura dei Tab</div>
+        <div class="accordion-content">
+            <p>Per inserire una prima persona all'interno del grafico, cliccare sul bottone <strong>Aggiungi Persona</strong> posto in basso a sinistra.</p>
+            <p>La scheda anagrafica di ogni persona inserita è divisa in tre tab:</p>
+            <ol>
+                <li><strong>Anagrafica:</strong> permette di inserire i dati essenziali e le eventuali note relative alla persona, alla nascita e alla morte.</li>
+                <li><strong>Familiari:</strong> mostra i familiari inseriti (genitori, fratelli/sorelle, partner e figli).</li>
+                <li><strong>Altre notizie personali:</strong> spazio dedicato alla registrazione dei luoghi in cui la persona ha vissuto e alle attività lavorative svolte.</li>
+            </ol>
+            <p>Per visualizzare la scheda anagrafica di una persona già inserita nell'albero genealogico, e poterne correggere i dati, ci sono due modalità:</p>
+            <ul>
+                <li>Cliccare due volte con il tasto sinistro del mouse sulla persona interessata.</li>
+                <li>Cliccare sulla persona interessata con il tasto destro del mouse e, dal menu contestuale che appare, selezionare la voce <strong>Visualizza/correggi persona</strong>.</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="accordion-item">
+        <div class="accordion-header">4. Gestione Multimediale (Foto e Documenti)</div>
+        <div class="accordion-content">
+            <p>Nel primo tab (Anagrafica) è possibile memorizzare una foto ed uno o più documenti e/o pagine WEB relativi alla persona:</p>
+            <ul>
+                <li><strong>Inserimento Foto:</strong> Cliccando sul pulsante <strong>Scegli foto</strong> è possibile selezionare un file immagine dal proprio PC. Il file verrà automaticamente copiato nella directory <em>Immagini</em> associata all'albero. Il pulsante <strong>Canc. foto</strong> permette invece di rimuoverla dalla scheda.</li>
+                <li><strong>Inserimento Documenti:</strong> Cliccando sul pulsante <strong>Nuovo documento</strong> si aprirà un'ulteriore finestra. Cliccando su <strong>Cerca Documento</strong> sarà possibile selezionare un file memorizzato sul PC (che verrà copiato nella directory <em>Documenti</em>). In alternativa, nell'apposito spazio, si può inserire (incollare) l'indirizzo di una pagina WEB (ad es. l'indirizzo del portale Antenati o simili).</li>
+                <li><strong>Catalogazione:</strong> Tramite il menu a tendina <em>Tipo di documento</em> si può catalogare l'atto scegliendo tra: <em>Atto di nascita, Atto di matrimonio, Atto di morte, Processetto matrimoniale</em> o <em>Altro</em>.</li>
+                <li><strong>Consultazione e Rimozione:</strong> Selezionando un documento inserito nell'elenco, è possibile visualizzarlo cliccando su <strong>Visualizza documento</strong> (per file locali) o <strong>Visualizza pagina WEB</strong> (per link internet). Per rimuovere un elemento dall'elenco, basta cliccare su <strong>Cancella documento</strong>.</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="accordion-item">
+        <div class="accordion-header">5. Legami Familiari e Alberi Collaterali</div>
+        <div class="accordion-content">
+            <p>Il normale ciclo per popolare l'albero genealogico prevede i seguenti passaggi:</p>
+            <ol>
+                <li><strong>Inserimento discendente:</strong> Le persone inserite inizialmente nel grafico principale dovranno essere obbligatoriamente discendenti diretti dell’albero genealogico. I membri che appartengono alla linea principale verranno posizionati graficamente sempre a destra nella coppia, a prescindere dal loro sesso.</li>
+                <li><strong>Aggiunta del Partner:</strong> Cliccando con il tasto destro del mouse sul discendente, selezionare dal menu la voce <em>Partner -> Aggiungi come partner una nuova persona</em>.</li>
+                <li><strong>Aggiunta dei Figli:</strong> Dal menu contestuale della persona, selezionare la voce <em>Aggiungi figlio/a</em>.</li>
+            </ol>
+            
+            <div class="highlight-box">
+                <strong>Gestione di situazioni particolari:</strong>
+                <ul>
+                    <li><strong>Se si conoscono i genitori in un secondo momento:</strong> Inserire la coppia di genitori come persone non correlate (tramite il pulsante generale <em>Aggiungi Persona</em>). Successivamente, fare click con il tasto destro sul figlio, selezionare <em>Scegli/modifica genitori</em> e selezionare la coppia inserita in precedenza.</li>
+                    <li><strong>Unioni tra consanguinei o persone già registrate:</strong> Se entrambi i partner fanno già parte dell'albero, utilizzare la funzione <em>Partner -> Aggiungi come partner una persona presente nel DB</em>. I due partner saranno visualizzati in entrambi i rami, ma l'eventuale prole sarà visibile solo in uno di essi; si potrà saltare rapidamente da un ramo all'altro cliccando sull'icona a forma di <strong>catena</strong>.</li>
+                    <li><strong>Attivazione Alberi Collaterali:</strong> Per le persone (partner) non facenti parte direttamente dell’albero principale, aprendo il menu contestuale (click con tasto destro del mouse) e selezionando <strong>Accedi ad albero genealogico collaterale</strong>, verrà creata una nuova area in cui inserire liberamente altri partner, fratelli, genitori e sviluppare tutto l'albero d'origine di quel nucleo acquisito.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="accordion-item">
+        <div class="accordion-header">6. Esportazione Dati e Statistiche</div>
+        <div class="accordion-content">
+            <p>Il programma include strumenti per estrarre le informazioni e verificare l'accuratezza dei dati inseriti:</p>
+            <ul>
+                <li><strong>Esportazione CSV:</strong> Dal menu principale, selezionando la voce <em>Albero genealogico -> Esporta db to csv</em>, viene effettuata l'esportazione di tutti i dati salvati nel database in un file CSV (Comma-Separated Values), facilmente leggibile e gestibile mediante un foglio di calcolo (Excel, Calc) o con un comune editor di testo.</li>
+                <li><strong>Strumenti di Controllo (Menu Statistiche):</strong> Include tre funzionalità principali:
+                    <ul>
+                        <li><strong>Relazione parentale:</strong> Selezionando due persone (per il momento limitato a soggetti facenti parte dello stesso albero, principale o collaterale) consente di visualizzare matematicamente il loro grado di parentela.</li>
+                        <li><strong>Campi mancanti:</strong> Genera un elenco contenente tutti gli elementi a cui mancano dati anagrafici essenziali nel database.</li>
+                        <li><strong>Documenti mancanti:</strong> Mostra in una lista gli elementi per i quali non è stato ancora allegato o associato alcun tipo di documento (atto di nascita, matrimonio, morte, ecc.).</li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        document.querySelectorAll('.accordion-header').forEach(header => {
+            header.addEventListener('click', () => {
+                const item = header.parentElement;
+                
+                // Controlla se l'elemento è già attivo
+                const isActive = item.classList.contains('active');
+                
+                // Chiude tutti gli altri accordion aperti per fare ordine (opzionale)
+                document.querySelectorAll('.accordion-item').forEach(el => {
+                    el.classList.remove('active');
+                });
+                
+                // Se non era attivo, lo apre
+                if (!isActive) {
+                    item.classList.add('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

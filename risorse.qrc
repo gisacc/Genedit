@@ -1,0 +1,6 @@
+<RCC>
+    <qresource prefix="/images">
+        <file>Senzanome.png</file>
+        <file>links.jpg</file>
+    </qresource>
+</RCC>
