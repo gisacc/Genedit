@@ -59,7 +59,7 @@ MainWindow::MainWindow(QString nomeAlbero,QString pathAlbero,QWidget *parent)
     connect(ui->actionDocumentiMancanti, SIGNAL(triggered()), this, SLOT(docMancanti()));
     connect(ui->actionHelp,SIGNAL(triggered()), this, SLOT(helpPage()));
     connect(ui->push_esci,SIGNAL(clicked()),this,SLOT(esciApp()));
-    connect(ui->actionEsporta,SIGNAL(triggered()),this,SLOT(exp_csv()));
+    connect(ui->actionEsportaCSV,SIGNAL(triggered()),this,SLOT(exp_csv()));
     connect(ui->tabWidget, &QTabWidget::tabCloseRequested, this, &MainWindow::closeTab);
     //
     //ui->tabWidget->setTabsClosable(false);
@@ -140,7 +140,7 @@ int numero_tab=ui->tabWidget->count();
 FinestraDocumentiMancanti *finestra=new FinestraDocumentiMancanti(this,numero_tab,Path_corrente,imp_dbase2);
 ui->tabWidget->addTab(finestra,"Elenco documenti");
 ui->tabWidget->setCurrentIndex(numero_tab);
-connect(finestra, SIGNAL(tabCloseRequested(int)), this, SLOT(closeTab(int)));
+//connect(finestra, SIGNAL(tabCloseRequested(int)), this, SLOT(closeTab(int)));
 }
 
 void MainWindow::datiMancanti()
@@ -149,7 +149,7 @@ int numero_tab=ui->tabWidget->count();
 FinestraDatiMancanti *finestra=new FinestraDatiMancanti(this,numero_tab,Path_corrente,imp_dbase2);
 ui->tabWidget->addTab(finestra,"Elenco dati mancanti");
 ui->tabWidget->setCurrentIndex(numero_tab);
-connect(finestra, SIGNAL(tabCloseRequested(int)), this, SLOT(closeTab(int)));
+//connect(finestra, SIGNAL(tabCloseRequested(int)), this, SLOT(closeTab(int)));
 }
 
 void MainWindow::closeTab(int index)
@@ -302,11 +302,12 @@ void MainWindow::exp_csv()
             return;
         }
         QTextStream output(&file);
+        output.setEncoding(QStringConverter::Utf8);
         QStringList colNames = imp_dbase2->get_col_names(tableNames[i]);
         int numeroCampi=colNames.count();
         for (int ii=0;ii<numeroCampi;ii++)
         {
-            output << colNames[ii];
+            output << escapeCsvField(colNames[ii]);
             if (ii < numeroCampi - 1)
                 output << "|";
         }
@@ -315,7 +316,7 @@ void MainWindow::exp_csv()
         QStringList elements = imp_dbase2->get_elements(tableNames[i]);
         for (int ii=0;ii<elements.count();ii++)
         {
-            output << elements[ii];
+            output << escapeCsvField(elements[ii]);
             if ((ii+1) % numeroCampi == 0)
                 output << "\n";
             else
@@ -323,7 +324,24 @@ void MainWindow::exp_csv()
         }
         file.close();
     }
+}
 
+QString MainWindow::escapeCsvField(QString field)
+{
+    // Se contiene virgolette, dobbiamo raddoppiarle per lo standard CSV
+    if (field.contains('"'))
+    {
+        field.replace("\"", "\"\"");
+    }
+
+    // Se il campo contiene un punto a capo, una virgoletta o il separatore '|',
+    // l'intero campo DEVE essere racchiuso tra virgolette doppie.
+    if (field.contains('\n') || field.contains('\r') || field.contains('|') || field.contains('"'))
+    {
+        return "\"" + field + "\"";
+    }
+
+    return field;
 }
 
 void MainWindow::relazione()

@@ -17,18 +17,19 @@
  */
 #include "constants.h"
 
-void dialog_chiedi2(const QString &richiesta, const QString &richiesta2)
+void dialog_chiedi2(const QString &richiesta, const QString &richiesta2, QWidget *parent)
 {
-    QMessageBox msgBox;
-    msgBox.setText(richiesta);
-    msgBox.setInformativeText(richiesta2);
-    msgBox.setStandardButtons(QMessageBox::Ok);
-    msgBox.exec();
+    QMessageBox::information(parent, richiesta, richiesta2, QMessageBox::Ok);
 }
 
-bool dialog_chiedi(const QString &titolo, const QString &testo)
+bool dialog_chiedi(const QString &titolo, const QString &testo, QWidget *parent)
 {
-    QMessageBox::StandardButton reply;
-    reply = QMessageBox::question(nullptr, titolo, testo, QMessageBox::Ok | QMessageBox::No);
-    return (reply == QMessageBox::Ok);
+    QMessageBox::StandardButton reply = QMessageBox::question(
+        parent,
+        titolo,
+        testo,
+        QMessageBox::Yes | QMessageBox::No, // Usare Yes/No è più semanticamente corretto per una "domanda" rispetto a Ok/No
+        QMessageBox::No                     // Bottone evidenziato di default (per sicurezza)
+        );
+    return (reply == QMessageBox::Yes);
 }

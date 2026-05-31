@@ -705,3 +705,7 @@ c_ui->l_morte_prov->setPalette(*palette);       c_ui->l_morte_nazione->setPalett
 c_ui->t_morte_note->setPalette(*palette);
 }
 
+QString Aggiungi_persona::getNuovoCodice()
+{
+    return Codice;
+}

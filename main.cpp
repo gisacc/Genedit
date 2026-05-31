@@ -29,7 +29,7 @@ int main(int argc, char *argv[])
     QString pathalbero="";
     QApplication a(argc, argv);
 
-    QPixmap pixmap(":/images/Senzanome.png");
+    QPixmap pixmap(":/images/splashscreen.png");
     QSplashScreen *splash = new QSplashScreen(pixmap);
     splash->show();
     splash->showMessage("Caricamento configurazione...", Qt::AlignBottom | Qt::AlignCenter, Qt::white);

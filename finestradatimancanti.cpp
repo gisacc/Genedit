@@ -17,31 +17,29 @@
  */
 #include "finestradatimancanti.h"
 #include "ui_finestradatimancanti.h"
-#include "ui_mainwindow.h"
-#include "mainwindow.h"
-//#include <QTabWidget>
+#include "gestdbase.h"
+#include "constants.h"
 #include <QPrinter>
 #include <QPrintDialog>
 #include <QFileDialog>
+#include <QFile>
+#include <QTextStream>
 //#include <QMainWindow>
 
-FinestraDatiMancanti::FinestraDatiMancanti(QWidget *parent,int indice,QString Path_corrente,GestDbase* database)
+FinestraDatiMancanti::FinestraDatiMancanti(QWidget *parent,int indice,const QString &Path_corrente,GestDbase* database)
     : QWidget(parent)
     , wui(new Ui::FinestraDatiMancanti)
 {
     imp_dbase = database;
     wui->setupUi(this);
-    //    connect(wui->ButtonEsci, SIGNAL(clicked()), this, SLOT(Esci()));
+    this->setAttribute(Qt::WA_DeleteOnClose);
     connect(wui->ButtonStampa, SIGNAL(clicked()), this, SLOT(Stampa()));
     connect(wui->ButtonEsci, SIGNAL(clicked()), this, SLOT(Esci()));
     connect(wui->ButtonCSV, SIGNAL(clicked()), this, SLOT(Salva_CSV()));
     pathcorrente=Path_corrente;
     indice2=indice;
-    QStringList dati_mancanti=imp_dbase->get_list_data_empty();
-    QStringList titoli;
-    titoli << "Codice" << "Cognome" << "Nome" << "Data Nasc." << "Luogo Nasc." << "Data Morte" << "Luogo Morte" << "Data Matr. 1" << "Luogo Matr. 1" << "Data Matr. 2" << "Luogo Matr. 2" ;
-    wui->tableWidget->setColumnCount(11);
-    wui->tableWidget->setHorizontalHeaderLabels(titoli);
+    inizializzaTabella();
+/*    wui->tableWidget->setHorizontalHeaderLabels(titoli);
     wui->tableWidget->setColumnWidth(0,50);
     wui->tableWidget->setColumnWidth(1,120);
     wui->tableWidget->setColumnWidth(2,200);
@@ -53,37 +51,7 @@ FinestraDatiMancanti::FinestraDatiMancanti(QWidget *parent,int indice,QString Pa
     wui->tableWidget->setColumnWidth(8,150);
     wui->tableWidget->setColumnWidth(9,80);
     wui->tableWidget->setColumnWidth(10,150);
-    wui->tableWidget->verticalHeader()->hide();
-    int lunghezza=dati_mancanti.length();
-    int contatore=0;
-    while (contatore<lunghezza)
-    {
-        QStringList list = dati_mancanti[contatore].split(';');
-        wui->tableWidget->setRowCount(contatore+1);
-        QTableWidgetItem *iitt=new QTableWidgetItem(list[0]);
-        wui->tableWidget->setItem(contatore,0,iitt);
-        QTableWidgetItem *iitt2=new QTableWidgetItem(list[1]);
-        wui->tableWidget->setItem(contatore,1,iitt2);
-        QTableWidgetItem *iitt3=new QTableWidgetItem(list[2]);
-        wui->tableWidget->setItem(contatore,2,iitt3);
-        QTableWidgetItem *iitt4=new QTableWidgetItem(list[3]);
-        wui->tableWidget->setItem(contatore,3,iitt4);
-        QTableWidgetItem *iitt5=new QTableWidgetItem(list[4]);
-        wui->tableWidget->setItem(contatore,4,iitt5);
-        QTableWidgetItem *iitt6=new QTableWidgetItem(list[5]);
-        wui->tableWidget->setItem(contatore,5,iitt6);
-        QTableWidgetItem *iitt7=new QTableWidgetItem(list[6]);
-        wui->tableWidget->setItem(contatore,6,iitt7);
-        QTableWidgetItem *iitt8=new QTableWidgetItem(list[7]);
-        wui->tableWidget->setItem(contatore,7,iitt8);
-        QTableWidgetItem *iitt9=new QTableWidgetItem(list[8]);
-        wui->tableWidget->setItem(contatore,8,iitt9);
-        QTableWidgetItem *iitt10=new QTableWidgetItem(list[9]);
-        wui->tableWidget->setItem(contatore,9,iitt10);
-        QTableWidgetItem *iitt11=new QTableWidgetItem(list[10]);
-        wui->tableWidget->setItem(contatore,10,iitt11);
-        contatore++;
-    }
+    wui->tableWidget->verticalHeader()->hide();*/
 }
 
 FinestraDatiMancanti::~FinestraDatiMancanti()
@@ -107,18 +75,33 @@ void FinestraDatiMancanti::Stampa()
 
 void FinestraDatiMancanti::Salva_CSV()
 {
-    QFileDialog dialog;
-    dialog.setFileMode(QFileDialog::AnyFile);
-    QString fileName = dialog.getSaveFileName(NULL, "Crea il nuovo file CSV",pathcorrente,"CSV (*.csv)");
-    QFile file(fileName+".csv");
-    file.open(QIODevice::WriteOnly);
-    QTextStream out(&file);
-    out << "Codice" << ";" << "Cognome" << ";" << "Nome" << ";" << "Data di nascita" << ";" << "Luogo di nascita" << ";" << "Data di morte" << ";" << "Luogo di Morte";
-    for (int i=0; i<wui->tableWidget->rowCount(); i++)
+    QString fileName = QFileDialog::getSaveFileName(this, "Crea il nuovo file CSV", pathcorrente, "CSV (*.csv)");
+    if (fileName.isEmpty())
+        return; // L'utente ha annullato l'operazione
+    if (!fileName.endsWith(".csv", Qt::CaseInsensitive))
+        fileName += ".csv";
+    QFile file(fileName);
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Text))
     {
-        out << wui->tableWidget->item(i,0)->text()+";"+wui->tableWidget->item(i,1)->text()+";"+wui->tableWidget->item(i,2)->text()+";"+wui->tableWidget->item(i,3)->text() +";"+wui->tableWidget->item(i,4)->text()+";"+wui->tableWidget->item(i,5)->text()+";"+wui->tableWidget->item(i,6)->text()+"\n";
+        dialog_chiedi2("ERRORE","Impossibile creare il file selezionato!");
+        return;
+    }
+    QTextStream out(&file);
+    // Standard CSV usa UTF-8 per compatibilità universale
+    out.setEncoding(QStringConverter::Utf8);
+    out << "Codice" << ";" << "Cognome" << ";" << "Nome" << ";" << "Data di nascita" << ";" << "Luogo di nascita" << ";" << "Data di morte" << ";" << "Luogo di Morte";
+    int rows = wui->tableWidget->rowCount();
+    for (int i = 0; i < rows; ++i)
+    {
+        QStringList rowData;
+        for (int j = 0; j < 7; ++j) {
+            QTableWidgetItem* item = wui->tableWidget->item(i, j);
+            rowData << (item ? item->text() : "");
+        }
+        out << rowData.join(";") << "\n";
     }
     file.close();
+    dialog_chiedi2("Esportazione completata","File CSV salvato con successo!");
 }
 
 void FinestraDatiMancanti::Esci()
@@ -126,7 +109,7 @@ void FinestraDatiMancanti::Esci()
 /*    emit tabCloseRequested(indice2);
     delete wui;
     this->close();
-    return;*/
+    return;
     MainWindow *mainwindow = qobject_cast<MainWindow *>(window());
     if (mainwindow)
     {
@@ -136,5 +119,38 @@ void FinestraDatiMancanti::Esci()
             mainwindow->ui->tabWidget->removeTab(currentTab);
             this->deleteLater(); // Segnala a Qt di eliminare l'oggetto in sicurezza
         }
+    }*/
+//    dialog_chiedi2("Debug", "Il pulsante Esci è stato premuto correttamente!");
+    this->close();
+}
+
+void FinestraDatiMancanti::inizializzaTabella()
+{
+    if (!imp_dbase)
+        return;
+
+    QStringList dati_mancanti=imp_dbase->get_list_data_empty();
+    QStringList titoli;
+    titoli << "Codice" << "Cognome" << "Nome" << "Data Nasc." << "Luogo Nasc." << "Data Morte" << "Luogo Morte" << "Data Matr. 1" << "Luogo Matr. 1" << "Data Matr. 2" << "Luogo Matr. 2" ;
+    wui->tableWidget->setColumnCount(11);
+    wui->tableWidget->setHorizontalHeaderLabels(titoli);
+    wui->tableWidget->verticalHeader()->hide();
+    wui->tableWidget->setRowCount(dati_mancanti.count());
+
+    for (int i = 0; i < dati_mancanti.count(); ++i)
+    {
+        QStringList lista = dati_mancanti[i].split(';');
+        wui->tableWidget->setItem(i, 0, new QTableWidgetItem(lista[0]));
+        wui->tableWidget->setItem(i, 1, new QTableWidgetItem(lista[1]));
+        wui->tableWidget->setItem(i, 2, new QTableWidgetItem(lista[2]));
+        wui->tableWidget->setItem(i, 3, new QTableWidgetItem(lista[3]));
+        wui->tableWidget->setItem(i, 4, new QTableWidgetItem(lista[4]));
+        wui->tableWidget->setItem(i, 5, new QTableWidgetItem(lista[5]));
+        wui->tableWidget->setItem(i, 6, new QTableWidgetItem(lista[6]));
+        wui->tableWidget->setItem(i, 7, new QTableWidgetItem(lista[7]));
+        wui->tableWidget->setItem(i, 8, new QTableWidgetItem(lista[8]));
+        wui->tableWidget->setItem(i, 9, new QTableWidgetItem(lista[9]));
+        wui->tableWidget->setItem(i, 10, new QTableWidgetItem(lista[10]));
     }
+    wui->tableWidget->resizeColumnsToContents();
 }

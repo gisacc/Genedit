@@ -20,18 +20,18 @@
 #include "personaitem.h"
 #include "relazioneitem.h"
 #include "aggiungi_persona.h"
-#include "ui_aggiungi_persona.h"
+//#include "ui_aggiungi_persona.h"
 #include "scegli_persona.h"
 #include "ui_scegli_persona.h"
 #include "gestdbase.h"
 #include "add_genitori.h"
-#include "ui_add_genitori.h"
+//#include "ui_add_genitori.h"
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
 #include "constants.h"
 #include <QGraphicsView>
 #include <QGraphicsScene>
-#include <QMessageBox>
+//#include <QMessageBox>
 #include <QDebug>
 #include <QTimer>
 #include <QWheelEvent>
@@ -39,15 +39,18 @@
 // \u00E0 à \u00E8 è  \u00E9 é  \u00EC  ì  \u00F2 ò   \u00F9 ù
 // \u00C0 à \u00C8 è  \u00C9 é  \u00CC  ì  \u00D2 ò   \u00D9 ù    maiuscole
 
-FinestraGrafica::FinestraGrafica(QWidget *parent, QString codice_Ana, QString Path_corrente2, GestDbase* database)
+FinestraGrafica::FinestraGrafica(QWidget *parent, const QString &codice_Ana, const QString &Path_corrente2, GestDbase* database)
     : QDialog(parent)
     , ui(new Ui::FinestraGrafica)
+    , imp_dbase(database)
+    , m_scene(new QGraphicsScene(this)) // ?? Assegnazione corretta della scena
+    , m_path_corrente(Path_corrente2)
+    , m_codiceAna(codice_Ana)
+    , m_firstLoad(true)
 {
-    m_path_corrente=Path_corrente2;
-    imp_dbase = database;
     ui->setupUi(this);
-    m_codiceAna=codice_Ana;
-    m_scene = new QGraphicsScene(this);
+
+//    m_scene = new QGraphicsScene(this);
 
     ui->graphicsView->setScene(m_scene);
     ui->graphicsView->setRenderHint(QPainter::Antialiasing);
@@ -57,23 +60,31 @@ FinestraGrafica::FinestraGrafica(QWidget *parent, QString codice_Ana, QString Pa
     ui->graphicsView->setDragMode(QGraphicsView::ScrollHandDrag);
     ui->graphicsView->setStyleSheet("QGraphicsView { padding: 10px; }");
 
-    refreshScene();
+//    refreshScene();
 
-    connect(ui->pushButton_2,SIGNAL(clicked()),this, SLOT(inserisci_progenitore()));
-    connect(ui->pushButton_6,SIGNAL(clicked()), this, SLOT(Find_item_out()));
+    connect(ui->pushButton_2, &QPushButton::clicked, this, &FinestraGrafica::inserisci_progenitore);
+    connect(ui->pushButton_6, &QPushButton::clicked, this, &FinestraGrafica::Find_item_out);
+
     if (m_codiceAna!="0")
-        connect(ui->Button_chiudi,SIGNAL(clicked()),this,SLOT(close_window()));
+        connect(ui->Button_chiudi, &QPushButton::clicked, this, &FinestraGrafica::close_window);
     else
         ui->Button_chiudi->hide();
+
     ui->lineEdit->setEnabled(true);
 
     ui->verticalSlider->setRange(0, 100);
     // Calcolo per posizionare lo slider esattamente su Zoom 100% (Scala 1.0)
-    int neutralValue = qRound(100.0 * std::log(1.0 / 0.1) / std::log(5.0 / 0.1));
+    int neutralValue = qRound(100.0 * qLn(1.0 / 0.1) / qLn(5.0 / 0.1));
     ui->verticalSlider->setValue(neutralValue);
     on_verticalSlider_valueChanged(neutralValue);
     // Installiamo un filtro sulla viewport per catturare la rotella del mouse
     ui->graphicsView->viewport()->installEventFilter(this);
+
+    // ?? VERIFICA DI SICUREZZA: Avviamo il disegno solo se il puntatore del database esiste davvero
+    if (imp_dbase)
+        refreshScene();
+    else
+        dialog_chiedi2("ATTENZIONE", "Puntatore GestDbase nullo in FinestraGrafica!");
 }
 
 FinestraGrafica::~FinestraGrafica()
@@ -83,9 +94,6 @@ FinestraGrafica::~FinestraGrafica()
 
 void FinestraGrafica::close_window()
 {
-    /*MainWindow *mainwindow=qobject_cast<MainWindow *>(window());
-    int currentTab=mainwindow->ui->tabWidget->currentIndex();
-    mainwindow->ui->tabWidget->removeTab(currentTab);*/
     MainWindow *mainwindow = qobject_cast<MainWindow *>(window());
     if (!mainwindow)
         return; // Evita il crash se la finestra è floating o diversa
@@ -171,7 +179,7 @@ void FinestraGrafica::vaiAlReale(int idReale)
     }
     else
     {
-        qWarning() << "Attenzione: l'ID reale" << idReale << "non \u00E8 presente sulla scena.";
+        dialog_chiedi2("ATTENZIONE", "L'elemento non \u00E8 presente sulla scena");
     }
 }
 
@@ -194,14 +202,24 @@ void FinestraGrafica::on_verticalSlider_valueChanged(int value)
 
 void FinestraGrafica::refreshScene()
 {
-    // 1. IMPORTANTE: Pulisci tutto il vecchio
+    if (!imp_dbase)
+        return;
+
+    // Disabilitiamo temporaneamente gli aggiornamenti visivi della vista per evitare sfarfallii
+    ui->graphicsView->setUpdatesEnabled(false);
+
+    // 1. Puliamo la scena (Qt distrugge in automatico tutti i nodi grafici collegati)
     m_scene->clear();
-    m_personaItemMap.clear(); // Svuota anche la mappa dei riferimenti
+
+    // 2. FONDAMENTALE: Svuotiamo la mappa dei puntatori per evitare puntatori fantasma (dangling pointers)
+    m_personaItemMap.clear();
+
     // 2. Recupera i dati freschi dal database
     QList<GestDbase::Persona> personeArray = imp_dbase->retrieveElement1(m_codiceAna);
     // 3. Ricostruisci la grafica
     // setScene probabilmente imposta i limiti della scena (SceneRect)
     setScene(m_scene, personeArray);
+
     // Disegna le persone
     popolaScena(personeArray);
     // Disegna i collegamenti (linee)
@@ -228,22 +246,28 @@ void FinestraGrafica::refreshScene()
         }
         m_firstLoad = false; // Impedisce i salti nei refresh successivi
     }
+    // Riattiviamo gli aggiornamenti visivi a disegno ultimato
+    ui->graphicsView->setUpdatesEnabled(true);
 }
 
-QString FinestraGrafica::agg_pers(QString codice,QString partner, QString codice_padre,QString codice_madre,QString collat)
+void FinestraGrafica::agg_pers(QString codice,QString partner, QString codice_padre,QString codice_madre,QString collat)
 {
     QStringList argStringhe;
     argStringhe << m_path_corrente << codice << partner << codice_padre << codice_madre << m_codiceAna << collat;
     Aggiungi_persona aggiungi(this,argStringhe,imp_dbase);
     if (aggiungi.exec() == QDialog::Accepted)
     {
+        QString codiceTarget;
         if (codice=="0")
         {
-            refreshScene();
+            codiceTarget=aggiungi.getNuovoCodice();
+//            refreshScene();
         }
-        else if (codice!="0")
+//        else if (codice!="0")
+        else
         {
-            GestDbase::Persona p_aggiornata = imp_dbase->get_persona(codice);
+            codiceTarget=codice;
+/*            GestDbase::Persona p_aggiornata = imp_dbase->get_persona(codice);
             int id = codice.toInt();
             if (m_personaItemMap.contains(id))
             {
@@ -252,16 +276,26 @@ QString FinestraGrafica::agg_pers(QString codice,QString partner, QString codice
             else
             {
                 refreshScene();
-            }
+            }*/
+        }
+        refreshScene();
+        if (!codiceTarget.isEmpty())
+        {
+            int idCercato = codiceTarget.toInt();
+            // Il timer asincrono dà tempo alla QGraphicsView di elaborare il nuovo layout geometrico
+            QTimer::singleShot(150, this, [this, idCercato]() {
+                this->vaiAlReale(idCercato);
+            });
         }
     }
-    QString data_return=aggiungi.c_ui->l_codice->text()+" "+aggiungi.c_ui->c_sex->currentText();
-    return data_return;
+//    QString data_return=aggiungi.c_ui->l_codice->text()+" "+aggiungi.c_ui->c_sex->currentText();
+//    return data_return;
 }
 
 void FinestraGrafica::inserisci_progenitore()
 {
     agg_pers("0","0","0","0","0");      // codice, partner, codice_padre, codice_madre
+//    refreshScene();
 }
 
 void FinestraGrafica::EditItem(const GestDbase::Persona& persona)
@@ -271,6 +305,7 @@ void FinestraGrafica::EditItem(const GestDbase::Persona& persona)
     QString collat = QString::number(persona.m_collaterale);
     QString part = QString::number(persona.m_partner);
     agg_pers(persona.m_codice, part, padre, madre, collat);
+//    refreshScene();
 }
 
 // ////////////////////////////////////////////////////////////////////////////////
@@ -283,20 +318,8 @@ void FinestraGrafica::AddPartner(const GestDbase::Persona& persona)
         return;
     }
     QString codice1=persona.m_codice;
-    QString sesso1=persona.m_sesso;
-
-    // QString data_edit=agg_pers("0",codice1,"0","0","0");    // il codice è da applicare, codice1 è per il partner, sono sconosciuti i genitori
     agg_pers("0",codice1,"0","0","0");
-/*    if (data_edit=="0")
-        return;
-    QString codice2=data_edit.section(' ',0,0);         // in codice2 c'è il codice del coniuge neo-inserito
-    QString sesso2=data_edit.right(1);                  // /////////////////////////////////////////////////
-    if (sesso2=="M")
-    {
-        QString temp=codice1;
-        codice1=codice2;
-        codice2=temp;
-    }*/
+//    refreshScene();
 }
 
 /*void FinestraGrafica::ChoosePartner(const GestDbase::Persona& persona)
@@ -381,42 +404,60 @@ void FinestraGrafica::AddPartner(const GestDbase::Persona& persona)
 
 void FinestraGrafica::SelPartner(const GestDbase::Persona& persona1)
 {
+    if (!imp_dbase)
+        return;
+
     QString codice_partner1=persona1.m_codice;
     QString sesso_partner1=persona1.m_sesso;
     int partner1=persona1.m_partner;
     int codice_ana1=persona1.m_codiceana;
-    int codice_coll1=persona1.m_collaterale;
+
     QString codice_partner2, sesso_partner2;
     int codice_ana2;
-    int codice_coll2,partner2;
+    int partner2;
+
     if (sesso_partner1=="M")
         sesso_partner2="F";
     else if (sesso_partner1=="F")
         sesso_partner2="M";
+
     // 2. Apriamo la finestra di scelta
     QStringList elencoPersone = imp_dbase->get_persone(sesso_partner2);
     Scegli_persona dialog(this, elencoPersone);
     dialog.setWindowTitle("Seleziona il Partner dal database");
+
     // CRITICO: Usciamo subito se l'utente annulla o preme la X
     if (dialog.exec() != QDialog::Accepted)
     {
         return;
     }
+
     int riga = dialog.d_ui->tableWidget->currentRow();
-    if (riga == -1)
+    if (riga == -1 || !dialog.d_ui->tableWidget->item(riga, 0))
         return; // Nessuna selezione
+
     QString riga_intera = dialog.d_ui->tableWidget->item(riga, 0)->text();
     QStringList parti = riga_intera.split(" - ");
-    codice_partner2=parti[0];
+
+    if (parti.isEmpty() || parti[0].trimmed().isEmpty())
+    {
+        dialog_chiedi2("Errore","Formato dei dati non valido nella riga selezionata.");
+        return;
+    }
+
+    codice_partner2=parti[0].trimmed();
+
     GestDbase::Persona persona2 = imp_dbase->get_persona(codice_partner2);
     codice_ana2=persona2.m_codiceana;
-    codice_coll2=persona2.m_collaterale;
+//    codice_coll2=persona2.m_collaterale;
     partner2=persona2.m_partner;
     sesso_partner2=persona2.m_sesso;
+
     // Controlliamo la presenza di qualsiasi tipo di legame (genitori, figli, partner)
     bool legami_partner1 = imp_dbase->haLegamiNellAlbero(persona1.m_codice);
     bool legami_partner2 = imp_dbase->haLegamiNellAlbero(persona2.m_codice);
     int valoreGhost = 0;
+
     // =========================================================================
     // CASO A: ENTRAMBI SONO COMPLETAMENTE LIBERI DA LEGAMI
     // =========================================================================
@@ -521,6 +562,9 @@ int FinestraGrafica::calcolaPunteggioGraduatoria(const GestDbase::Persona& p)
 // ////////////////////////////////////////////////////////
 void FinestraGrafica::AddFigli(const GestDbase::Persona& persona)
 {
+    if (!imp_dbase)
+        return;
+
     QString codicePartner2;
     QString sessoPartner2;
     QString codicePartner1=persona.m_codice;       // quindi codicePartner1 è quello su cui si è cliccato
@@ -535,12 +579,10 @@ void FinestraGrafica::AddFigli(const GestDbase::Persona& persona)
         // prima di tutto controlliamo quanti partner ha
         QStringList matrimoni=imp_dbase->get_marriage_datas(codicePartner1,3,m_codiceAna);
         int numero_matrimoni=matrimoni.length()/7;
-        // ///////////////////////////////////////////////////////////////////////////
         // codicePartner1 progenitore - matrimoni 0///////////////////////////////////
-        // ///////////////////////////////////////////////////////////////////////////
         if (numero_matrimoni==0)
         {
-            dialog_chiedi2("Non \u00C8 possibile aggiungere figli ad una persona senza coniuge!","");
+            dialog_chiedi2("Attenzione","Non \u00C8 possibile aggiungere figli ad una persona senza coniuge!");
             return;
         }
         // codicePartner1 progenitore - matrimoni 1///////////////////////////////////
@@ -560,41 +602,34 @@ void FinestraGrafica::AddFigli(const GestDbase::Persona& persona)
         // codicePartner1 progenitore - matrimoni > 1/////////////////////////////////
         else if (numero_matrimoni>1)
         {
-            int i=0;
             QStringList elencoCodici;
             QStringList elencoConiugi;
-            QString codice;
-            while (i<numero_matrimoni)
+            for (int i = 0; i < numero_matrimoni; ++i)
             {
-                if (sessoPartner1=="M")
+                QString codice = (sessoPartner1 == "M") ? matrimoni.value(i * 7 + 1) : matrimoni.value(i * 7 + 0);
+                elencoCodici.append(codice);
+                QStringList datiPartner = imp_dbase->get_anagrafica(codice, 0);
+                if (datiPartner.size() >= 7)
                 {
-                    elencoCodici.append(matrimoni[i*7+1]);
-                    codice=matrimoni[i*7+1];
+                    elencoConiugi.append(datiPartner.value(1) + " " + datiPartner.value(2) + " (" + datiPartner.value(5) + " " + datiPartner.value(6) + ")");
                 }
-                else if (sessoPartner1=="F")
+                else
                 {
-                    elencoCodici.append(matrimoni[i*7]);
-                    codice=matrimoni[i*7];
+                    elencoConiugi.append("Codice Partner N. " + codice + " (Dati incompleti nel DB)");
                 }
-                QStringList datiPartner=imp_dbase->get_anagrafica(codice,0);
-                elencoConiugi.append(datiPartner[1] + " " + datiPartner[2] + " " + datiPartner[5] + " " + datiPartner[6]);
-                i++;
             }
             Scegli_persona crea(this,elencoConiugi);
+            crea.setWindowTitle("Seleziona l'altro genitore");
             if (crea.exec()==QDialog::Accepted)
             {
                 int indice=crea.d_ui->tableWidget->currentRow();
+                if (indice == -1)
+                    return; // Sicurezza se l'utente accetta senza riga selezionata
                 codicePartner2=elencoCodici[indice];
                 if (sessoPartner1=="M")         // il progenitore è maschio
-                {
-                    codicePartner2=matrimoni[indice*7+1];
                     agg_pers("0","0", codicePartner1, codicePartner2,"0");
-                }
                 else if (sessoPartner1=="F")    // il progenitore è donna
-                {
-                    codicePartner2=matrimoni[indice*7+0];
                     agg_pers("0","0", codicePartner2, codicePartner1,"0");
-                }
             }
             else
                 return;
@@ -614,10 +649,12 @@ void FinestraGrafica::AddFigli(const GestDbase::Persona& persona)
 
 void FinestraGrafica::ChooseParent(const GestDbase::Persona& persona)
 {
+    if (!imp_dbase)
+        return;
+
     QString codiceFiglio=persona.m_codice;
     QString codicePadre=QString::number(persona.m_codicepadre);
     QString codiceMadre=QString::number(persona.m_codicemadre);
-//    QString codiceChild=QString::number(persona.chiLd);
     QString collaterale=QString::number(persona.m_collaterale);
     QString partner=QString::number(persona.m_partner);
     QString codiceEna=QString::number(persona.m_codiceana);
@@ -636,11 +673,8 @@ void FinestraGrafica::ChooseParent(const GestDbase::Persona& persona)
             add_genitori aggiungi(this,m_codiceAna,codiceFiglio,imp_dbase);
             if (aggiungi.exec()==QDialog::Accepted)
             {
-                QList<QTableWidgetItem *> lista=aggiungi.g_ui->tableWidget->selectedItems();
-                codicePadre=lista[0]->text().section(' ', 0, 0);
-                codiceMadre=lista[1]->text().section(' ', 0, 0);
-
-//                imp_dbase->add_parents(codiceFiglio,codicePadre,codiceMadre,m_codiceAna);
+                codicePadre = aggiungi.getCodicePadre();
+                codiceMadre = aggiungi.getCodiceMadre();
                 imp_dbase->add_parents(codiceFiglio,codicePadre,codiceMadre);
                 refreshScene();
             }
@@ -652,15 +686,11 @@ void FinestraGrafica::ChooseParent(const GestDbase::Persona& persona)
         {
             if (dialog_chiedi("Attenzione! Ci sono gi\u00E0 dei genitori! Vuoi modificarli?","Ok per modificarli, No per tornare indietro"))
             {
-//                add_genitori *aggiungi=new add_genitori(this,m_codiceAna,imp_dbase);
-//                if (aggiungi->exec()==add_genitori::Accepted)
                 add_genitori aggiungi(this,m_codiceAna,codiceFiglio,imp_dbase);
                 if (aggiungi.exec()==QDialog::Accepted)
                 {
-                    QList<QTableWidgetItem *> lista=aggiungi.g_ui->tableWidget->selectedItems();
-                    codicePadre=lista[0]->text().section(' ', 0, 0);
-                    codiceMadre=lista[1]->text().section(' ', 0, 0);
-//                    imp_dbase->add_parents(codiceFiglio,codicePadre,codiceMadre,m_codiceAna);
+                    codicePadre = aggiungi.getCodicePadre();
+                    codiceMadre = aggiungi.getCodiceMadre();
                     imp_dbase->add_parents(codiceFiglio,codicePadre,codiceMadre);
                     refreshScene();
                 }
@@ -701,11 +731,6 @@ void FinestraGrafica::AddDelRow(const GestDbase::Persona& persona)
         return;
     else
         imp_dbase->delete_item(Codice,"0");
-    /*QList<GestDbase::Persona> personeArray=imp_dbase->retrieveElement1(m_codiceAna);
-    m_scene->update();
-    setScene(m_scene,personeArray);
-    popolaScena(personeArray);
-    popolaRelazioni(imp_dbase->relazioniArray);*/
     refreshScene();
 }
 
@@ -780,16 +805,14 @@ void FinestraGrafica::Find_item_out(void)
     QString nomeCerca=ui->lineEdit_2->text().trimmed().toLower();
     QString annoCerca=ui->lineEdit_3->text().trimmed().toLower();
 
+    if (!imp_dbase)
+        return;
 
-//    QString testoCerca = ui->lineEdit->text().trimmed().toLower();
-//    if (testoCerca.isEmpty())
-//        return;
-
-//    QStringList itemsTrovati=imp_dbase->find_items(testoCerca);
     QStringList itemsTrovati=imp_dbase->find_items(cognomeCerca, nomeCerca, annoCerca);
+
     if (itemsTrovati.isEmpty())
     {
-        dialog_chiedi2("Ricerca", "Nessuna persona trovata con questo nome");
+        dialog_chiedi2("Ricerca fallita", "Nessuna persona trovata con questo nome");
         return;
     }
 //    Scegli_persona *crea=new Scegli_persona(this,itemsTrovati);
@@ -797,42 +820,80 @@ void FinestraGrafica::Find_item_out(void)
     Scegli_persona crea(this,itemsTrovati);
     if (crea.exec()==QDialog::Accepted)
     {
+        if (!crea.d_ui->tableWidget->currentItem())
+            return; // Sicurezza nel caso non ci sia nessuna selezione attiva
+
         QString testo=crea.d_ui->tableWidget->currentItem()->text();
         QStringList numbers = testo.split(QRegularExpression("\\D+"), Qt::SkipEmptyParts);
+
+        // ?? PROTEZIONE ANTICRASH: Verifichiamo che la stringa contenesse effettivamente dei numeri estratti
+        if (numbers.size() < 2)
+        {
+            dialog_chiedi2("Errore", "Formato dei codici non valido nella riga selezionata!");
+            return;
+        }
+
         int codiceUnivocoTrovato=numbers[0].toInt();
         QString codiceAnaTrovato=numbers.last();
 
-        MainWindow *mainwindow = qobject_cast<MainWindow *>(window());
-        if (!mainwindow)
-            return;
-
-        // 3. Verifica se il Tab con quel codiceAna è già aperto
-        FinestraGrafica* finestraTarget = nullptr;
-        for (int i = 0; i < mainwindow->ui->tabWidget->count(); ++i)
+        QTabWidget* tabWidget = nullptr;
+        QWidget *topLevel = this->topLevelWidget();
+        if (topLevel)
         {
-            FinestraGrafica *f = qobject_cast<FinestraGrafica*>(mainwindow->ui->tabWidget->widget(i));
+            tabWidget = topLevel->findChild<QTabWidget*>();
+        }
+
+        if (!tabWidget)
+        {
+            dialog_chiedi2("Errore","Impossibile trovare il contenitore delle schede.");
+            return;
+        }
+
+        FinestraGrafica* finestraTarget = nullptr;
+
+        // 3. Verifica se il Tab con quel codiceAna è già aperto nel TabWidget
+        for (int i = 0; i < tabWidget->count(); ++i)
+        {
+            FinestraGrafica *f = qobject_cast<FinestraGrafica*>(tabWidget->widget(i));
             if (f && f->m_codiceAna == codiceAnaTrovato)
             {
                 finestraTarget = f;
-                mainwindow->ui->tabWidget->setCurrentIndex(i); // Sposta il focus sul tab esistente
+                tabWidget->setCurrentIndex(i); // Sposta il focus sul tab esistente
                 break;
             }
         }
-        if (!finestraTarget) {
-            // Qui recuperiamo i dati per il titolo del tab (Nome e Cognome della persona trovata)
-            // Se non li hai sottomano, puoi usare un titolo generico o fare una query
-            QStringList nomi=imp_dbase->get_anagrafica(codiceAnaTrovato,0);
-            QString titoloTab = "Albero collaterale: "+nomi[2]+" "+nomi[1];
-            finestraTarget = new FinestraGrafica(mainwindow, codiceAnaTrovato, m_path_corrente, imp_dbase);
-            mainwindow->ui->tabWidget->addTab(finestraTarget, titoloTab);
-            mainwindow->ui->tabWidget->setCurrentWidget(finestraTarget);
-        }
-        QTimer::singleShot(200, finestraTarget, [finestraTarget, codiceUnivocoTrovato]()
+
+        // 4. Se il Tab non è aperto, lo creiamo dinamicamente
+        if (!finestraTarget)
         {
+            QStringList nomi = imp_dbase->get_anagrafica(codiceAnaTrovato, 0);
+            QString titoloTab = "Albero collaterale: " + nomi.value(2) + " " + nomi.value(1);
+
+            if (nomi.isEmpty() || (nomi.value(1).isEmpty() && nomi.value(2).isEmpty())) {
+                titoloTab = "Albero Collaterale N. " + codiceAnaTrovato;
+            }
+
+            // Usiamo topLevel o tabWidget come parent per la corretta gestione memoria di Qt
+            finestraTarget = new FinestraGrafica(tabWidget, codiceAnaTrovato, m_path_corrente, imp_dbase);
+            finestraTarget->setAttribute(Qt::WA_DeleteOnClose);
+
+            tabWidget->addTab(finestraTarget, titoloTab);
+            tabWidget->setCurrentWidget(finestraTarget);
+        }
+
+        // 5. Salto asincrono per dare il tempo alla vista di completare il caricamento geometrico dei nodi
+        QTimer::singleShot(250, finestraTarget, [finestraTarget, codiceUnivocoTrovato]()
+        {
+            // Verifichiamo se il codice cercato (idscena o idreale) è mappato direttamente
             if (finestraTarget->m_personaItemMap.contains(codiceUnivocoTrovato))
             {
                 PersonaItem* item = finestraTarget->m_personaItemMap.value(codiceUnivocoTrovato);
                 finestraTarget->highlightAndCenter(item);
+            }
+            else
+            {
+                // Se non lo trova direttamente tramite ID scena, usiamo il nostro salto protetto sui nodi reali
+                finestraTarget->vaiAlReale(codiceUnivocoTrovato);
             }
         });
     }
@@ -851,13 +912,14 @@ void FinestraGrafica::highlightAndCenter(PersonaItem* item)
 
 bool FinestraGrafica::eventFilter(QObject *obj, QEvent *event)
 {
+    // 1. Gestione della Rotella del Mouse sulla Viewport (Il tuo zoom logaritmico automatico)
     if (obj == ui->graphicsView->viewport() && event->type() == QEvent::Wheel)
     {
         QWheelEvent *wheelEvent = static_cast<QWheelEvent *>(event);
 
         // Determiniamo la direzione dello zoom (sopra o sotto)
         int delta = wheelEvent->angleDelta().y();
-        int step = (delta > 0) ? 2 : -2; // Aumenta o diminuisce di 5 unità sullo slider
+        int step = (delta > 0) ? 2 : -2; // Incrementi o decrementi fluidi di 2 unità
 
         // Calcoliamo il nuovo valore dello slider restando nei limiti 0-100
         int newValue = qBound(0, ui->verticalSlider->value() + step, 100);
@@ -865,13 +927,30 @@ bool FinestraGrafica::eventFilter(QObject *obj, QEvent *event)
         // Aggiornando lo slider, scatta automaticamente on_verticalSlider_valueChanged
         ui->verticalSlider->setValue(newValue);
 
-        return true; // L'evento è stato gestito
+        return true; // L'evento è stato catturato e gestito con successo, non si propaga oltre
     }
+
+    // 2. Controllo di sicurezza sulla tastiera (Se l'utente preme tasti mentre naviga l'albero)
+    if (obj == ui->graphicsView && event->type() == QEvent::KeyPress)
+    {
+        QKeyEvent *keyEvent = static_cast<QKeyEvent *>(event);
+        if (keyEvent->key() == Qt::Key_F3)
+        {
+            Find_item_out();
+            return true;
+        }
+    }
+
+    // Deleghiamo qualsiasi altro evento standard alla classe base QDialog
     return QDialog::eventFilter(obj, event);
 }
 
+
 void FinestraGrafica::gestisciRichiestaSalto(int idReale)
 {
+    if (!imp_dbase)
+        return;
+
     // 1. Chiediamo al database a quale albero appartiene la persona reale
     GestDbase::Persona personaReale = imp_dbase->get_persona(QString::number(idReale));
     QString codiceAnaDestinazione = QString::number(personaReale.m_codiceana);
@@ -888,6 +967,14 @@ void FinestraGrafica::gestisciRichiestaSalto(int idReale)
     QWidget *topLevel = this->topLevelWidget();
     if (topLevel)
         tabWidget = topLevel->findChild<QTabWidget*>();
+
+    if (!tabWidget)
+    {
+        dialog_chiedi2("Attenzione","QTabWidget non trovato nella gerarchia dei widget!");
+        return;
+    }
+
+
     // =========================================================================
     // CASO B: L'ALBERO COLLATERALE È GIÀ APERTO IN UN TAB
     // =========================================================================
@@ -908,26 +995,33 @@ void FinestraGrafica::gestisciRichiestaSalto(int idReale)
     // CASO C: L'ALBERO COLLATERALE È CHIUSO -> CREIAMO IL NUOVO TAB
     // =========================================================================
     QWidget* parentPerNuovaFinestra = tabWidget ? qobject_cast<QWidget*>(tabWidget) : this->parentWidget();
-    // ORDINE PARAMETRI CORRETTO: parent, codice_Ana, Path_corrente2, database
+
     FinestraGrafica *finestraTarget = new FinestraGrafica(parentPerNuovaFinestra, codiceAnaDestinazione, m_path_corrente, imp_dbase);
     finestraTarget->setAttribute(Qt::WA_DeleteOnClose);
+
     if (tabWidget)
     {
         // 1. Recuperiamo i dati della persona PONTE (quella che ha il Codice uguale al codiceAnaDestinazione)
         GestDbase::Persona personaPonte = imp_dbase->get_persona(codiceAnaDestinazione);
+
         // 2. Componiamo il titolo del Tab con Nome e Cognome
         QString titoloTab = QString("Albero Collaterale: %1 %2")
                                 .arg(personaPonte.m_nome)    // Assicurati che i nomi delle variabili
                                 .arg(personaPonte.m_cognome); // m_nome e m_cognome siano corretti
+
         // Se per qualche motivo la query non trova la persona, usiamo un fallback di sicurezza
         if (personaPonte.m_nome.isEmpty() && personaPonte.m_cognome.isEmpty())
+        {
             titoloTab = "Albero Collaterale N. " + codiceAnaDestinazione;
+            // ?? Integrazione dialog_scelta2 per segnalare l'anomalia di dati
+            dialog_chiedi2("Avviso","Impossibile recuperare i dati anagrafici per la persona ponte/nIl tab verr\u00E0 creato con un nome generico.");
+        }
         int nuovoIndex = tabWidget->addTab(finestraTarget, titoloTab);
         tabWidget->setCurrentIndex(nuovoIndex); // Rende il widget visibile
         // Eseguiamo il popolamento e il salto asincrono ora che le variabili hanno i valori corretti
         QTimer::singleShot(150, finestraTarget, [finestraTarget, idReale]()
                        {
-                           finestraTarget->refreshScene();
+//                           finestraTarget->refreshScene();
                            finestraTarget->vaiAlReale(idReale);
                        });
     }
