@@ -22,14 +22,12 @@
 
 const int WIDTH_ELEMENT = 140;
 const int HEIGHT_ELEMENT = 90;
-//const int SPACE_PARTNERS = 100;
-//const int SPACE_SIBLINGS = 100;
 const int SPACE_PARTNERS = 70;
 const int SPACE_SIBLINGS = 70;
 const int SPACE_OTHERS = 120;
 const int SPACE_ROWS = 100;
 
-void dialog_chiedi2(const QString &richiesta, const QString &richiesta2);
-bool dialog_chiedi(const QString &titolo, const QString &testo);
+void dialog_chiedi2(const QString &richiesta, const QString &richiesta2, QWidget *parent = nullptr);
+bool dialog_chiedi(const QString &titolo, const QString &testo, QWidget *parent = nullptr);
 
 #endif // CONSTANTS_H

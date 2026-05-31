@@ -17,7 +17,7 @@
  */
 #ifndef FINESTRADOCUMENTIMANCANTI_H
 #define FINESTRADOCUMENTIMANCANTI_H
-//#include <QSqlDatabase>
+
 #include <QWidget>
 #include "gestdbase.h"
 
@@ -30,13 +30,15 @@ class FinestraDocumentiMancanti : public QWidget
     Q_OBJECT
 
 public:
-    explicit FinestraDocumentiMancanti(QWidget *parent = nullptr,int=0,QString="",GestDbase* database=nullptr);
+    explicit FinestraDocumentiMancanti(QWidget *parent = nullptr, int indice = 0, const QString &pathCorrente = "", GestDbase* database = nullptr);
     ~FinestraDocumentiMancanti();
-    GestDbase *imp_dbase;
-    int indice2;
-    QString pathcorrente;
+
 private:
     Ui::FinestraDocumentiMancanti *zui;
+    GestDbase *imp_dbase;
+    int m_indice;
+    QString m_pathCorrente;
+    void inizializzaTabella();
 
 private slots:
     void Stampa();
@@ -44,7 +46,7 @@ private slots:
     void Esci();
 
 signals:
-    void tabCloseRequested(int);
+//    void tabCloseRequested(int);
 
 };
 

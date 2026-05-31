@@ -37,6 +37,7 @@ class Aggiungi_persona : public QDialog
 public:
     explicit Aggiungi_persona(QWidget *parent = nullptr, const QStringList &argString = {}, GestDbase* database = nullptr);
     ~Aggiungi_persona();
+    QString getNuovoCodice();
 
 private:
     QStringList dati_genitore;

@@ -58,6 +58,7 @@ private:
     void readSettings(void);
     void writeSettings(void);
     QString NomeFileSettings;
+    QString escapeCsvField(QString);
 
 private slots:
     void esciApp(void);

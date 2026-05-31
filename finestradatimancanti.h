@@ -17,10 +17,8 @@
  */
 #ifndef FINESTRADATIMANCANTI_H
 #define FINESTRADATIMANCANTI_H
-//#include <QSqlDatabase>
+
 #include <QWidget>
-#include <QMainWindow>
-//#include "mainwindow.h"
 #include "gestdbase.h"
 
 namespace Ui {
@@ -32,23 +30,23 @@ class FinestraDatiMancanti : public QWidget
     Q_OBJECT
 
 public:
-    explicit FinestraDatiMancanti(QWidget *parent = nullptr,int=0,QString="",GestDbase* database=nullptr);
+    explicit FinestraDatiMancanti(QWidget *parent = nullptr,int indice=0,const QString &pathCorrente="",GestDbase* database=nullptr);
     ~FinestraDatiMancanti();
-    int indice2;
-//    QMainWindow mainwindow;
-    QString pathcorrente;
-    GestDbase *imp_dbase;
 
 private:
     Ui::FinestraDatiMancanti *wui;
+    int indice2;
+    QString pathcorrente;
+    GestDbase *imp_dbase;
+    void inizializzaTabella();
 
 private slots:
     void Stampa();
     void Salva_CSV();
     void Esci();
 
-signals:
-    void tabCloseRequested(int);
+//signals:
+//    void tabCloseRequested(int);
 
 };
 

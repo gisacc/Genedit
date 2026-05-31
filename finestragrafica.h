@@ -18,10 +18,11 @@
 #ifndef FINESTRAGRAFICA_H
 #define FINESTRAGRAFICA_H
 
-#include <QDialog>
 #include "gestdbase.h"
 #include "personaitem.h"
 #include <QGraphicsScene>
+#include <QMap>
+#include <QDialog>
 
 namespace Ui {
 class FinestraGrafica;
@@ -32,7 +33,10 @@ class FinestraGrafica : public QDialog
     Q_OBJECT
 
 public:
-    explicit FinestraGrafica(QWidget *parent = nullptr, QString="", QString="", GestDbase* database = nullptr);
+    explicit FinestraGrafica(QWidget *parent = nullptr,
+                             const QString &codiceAna = "",
+                             const QString &pathCorrente = "",
+                             GestDbase* database = nullptr);
     ~FinestraGrafica();
 
 private:
@@ -42,13 +46,13 @@ private:
     QMap<int, PersonaItem*> m_personaItemMap;
     QString m_path_corrente;
     QString m_codiceAna;
+    bool m_firstLoad = true; // Inizializzato a true
     void popolaScena(const QList<GestDbase::Persona>& personeArray);
     void popolaRelazioni(const QList<GestDbase::Relazione>& relazioniArray);
-    QString agg_pers(QString,QString,QString,QString,QString);
+    void agg_pers(QString c1, QString c2, QString c3, QString c4, QString c5);
     void setScene(QGraphicsScene *scene,const QList<GestDbase::Persona>& personeArray);
-    void refreshScene(void);
+    void refreshScene();
     void highlightAndCenter(PersonaItem*);
-    bool m_firstLoad = true; // Inizializzato a true
     int calcolaPunteggioGraduatoria(const GestDbase::Persona& p);
 
 private slots:
@@ -56,7 +60,6 @@ private slots:
     void inserisci_progenitore();
     void EditItem(const GestDbase::Persona& persona);
     void AddPartner(const GestDbase::Persona& persona);
-//    void ChoosePartner(const GestDbase::Persona& persona);
     void SelPartner(const GestDbase::Persona& persona);
     void AddFigli(const GestDbase::Persona& persona);
     void ChooseParent(const GestDbase::Persona& persona);
