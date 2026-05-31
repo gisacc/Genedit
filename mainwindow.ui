@@ -70,7 +70,6 @@
     <addaction name="actionNuovo_albero"/>
     <addaction name="actionApri_albero"/>
     <addaction name="actionChiudi_albero"/>
-    <addaction name="actionEsporta"/>
     <addaction name="separator"/>
     <addaction name="actionEsci"/>
    </widget>
@@ -89,8 +88,15 @@
     <addaction name="actionHelp"/>
     <addaction name="actionAbout"/>
    </widget>
+   <widget class="QMenu" name="menuUtilit">
+    <property name="title">
+     <string>Utilità</string>
+    </property>
+    <addaction name="actionEsportaCSV"/>
+   </widget>
    <addaction name="menuAlbero_genealogico"/>
    <addaction name="menuStatistiche"/>
+   <addaction name="menuUtilit"/>
    <addaction name="menuHelp"/>
   </widget>
   <widget class="QStatusBar" name="statusbar"/>
@@ -213,6 +219,11 @@
   <action name="actionAbout">
    <property name="text">
     <string>About</string>
+   </property>
+  </action>
+  <action name="actionEsportaCSV">
+   <property name="text">
+    <string>Esporta db to csv</string>
    </property>
   </action>
  </widget>
