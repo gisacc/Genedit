@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>ChiediConfermaDuplicato</class>
+ <widget class="QDialog" name="ChiediConfermaDuplicato">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>650</width>
+    <height>380</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>Confronto Possibile Duplicato</string>
+  </property>
+  <property name="modal">
+   <bool>true</bool>
+  </property>
+  <layout class="QVBoxLayout" name="verticalLayout">
+   <item>
+    <widget class="QLabel" name="lblInfo">
+     <property name="text">
+      <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;Trovata una corrispondenza nel database.&lt;/span&gt;&lt;br/&gt;Confronta i dati dell&apos;anagrafica esistente con quelli del file GEDCOM e scegli come procedere:&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+     </property>
+     <property name="wordWrap">
+      <bool>true</bool>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="layoutConfronto">
+     <item>
+      <widget class="QGroupBox" name="boxDb">
+       <property name="title">
+        <string>Presente nel Database</string>
+       </property>
+       <layout class="QVBoxLayout" name="verticalLayout_Db">
+        <item>
+         <widget class="QLabel" name="lblDatiDb">
+          <property name="text">
+           <string>Dati DB...</string>
+          </property>
+          <property name="alignment">
+           <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignTop</set>
+          </property>
+          <property name="wordWrap">
+           <bool>true</bool>
+          </property>
+          <property name="textInteractionFlags">
+           <set>Qt::TextSelectableByMouse</set>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </widget>
+     </item>
+     <item>
+      <widget class="QGroupBox" name="boxGed">
+       <property name="title">
+        <string>Nel File GEDCOM</string>
+       </property>
+       <layout class="QVBoxLayout" name="verticalLayout_Ged">
+        <item>
+         <widget class="QLabel" name="lblDatiGed">
+          <property name="text">
+           <string>Dati GEDCOM...</string>
+          </property>
+          <property name="alignment">
+           <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignTop</set>
+          </property>
+          <property name="wordWrap">
+           <bool>true</bool>
+          </property>
+          <property name="textInteractionFlags">
+           <set>Qt::TextSelectableByMouse</set>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </widget>
+     </item>
+    </layout>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="layoutBottoni">
+     <item>
+      <widget class="QPushButton" name="btnUnisci">
+       <property name="text">
+        <string>Unisci / Aggiorna esistente</string>
+       </property>
+       <property name="default">
+        <bool>true</bool>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QPushButton" name="btnNuovo">
+       <property name="text">
+        <string>Crea come NUOVA persona</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QPushButton" name="btnSalta">
+       <property name="text">
+        <string>Salta persona</string>
+       </property>
+      </widget>
+     </item>
+    </layout>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

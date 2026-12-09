@@ -46,9 +46,10 @@ void HelpPage::loadHelpContent(const QString &filePath)
     if (!file.open(QIODevice::ReadOnly | QIODevice::Text))
     {
         // Se il file non si trova o non si apre
-        qWarning() << "Errore: Impossibile aprire il file di aiuto:" << filePath;
+        qWarning() << tr("Errore: Impossibile aprire il file di aiuto:") << filePath;
         ui->textBrowser->setHtml(tr("<h1>Errore di caricamento</h1>"
-                                "Impossibile trovare il file di aiuto. Verificare il percorso: ") + filePath);
+                                    "Impossibile trovare il file di aiuto. Verificare il percorso: ") + filePath);
+
         return;
     }
 

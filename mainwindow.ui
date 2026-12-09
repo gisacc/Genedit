@@ -80,6 +80,7 @@
     <addaction name="actionRelazione"/>
     <addaction name="actionDatiMancanti"/>
     <addaction name="actionDocumentiMancanti"/>
+    <addaction name="actionRicerca_anno"/>
    </widget>
    <widget class="QMenu" name="menuHelp">
     <property name="title">
@@ -92,7 +93,18 @@
     <property name="title">
      <string>Utilità</string>
     </property>
+    <widget class="QMenu" name="menuLingua">
+     <property name="title">
+      <string>Lingua</string>
+     </property>
+     <addaction name="actionItaliano"/>
+     <addaction name="actionEnglish"/>
+    </widget>
     <addaction name="actionEsportaCSV"/>
+    <addaction name="menuLingua"/>
+    <addaction name="actionCerca_doppioni"/>
+    <addaction name="actionimporta_file_ged"/>
+    <addaction name="actionCorreggi_record_direttamente_dal_DB"/>
    </widget>
    <addaction name="menuAlbero_genealogico"/>
    <addaction name="menuStatistiche"/>
@@ -224,6 +236,42 @@
   <action name="actionEsportaCSV">
    <property name="text">
     <string>Esporta db to csv</string>
+   </property>
+  </action>
+  <action name="actionItaliano">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>Italiano</string>
+   </property>
+  </action>
+  <action name="actionEnglish">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>English</string>
+   </property>
+  </action>
+  <action name="actionCerca_doppioni">
+   <property name="text">
+    <string>Cerca doppioni</string>
+   </property>
+  </action>
+  <action name="actionimporta_file_ged">
+   <property name="text">
+    <string>Importa file ged</string>
+   </property>
+  </action>
+  <action name="actionCorreggi_record_direttamente_dal_DB">
+   <property name="text">
+    <string>Correggi record direttamente dal DB</string>
+   </property>
+  </action>
+  <action name="actionRicerca_anno">
+   <property name="text">
+    <string>Ricerca persone per anno (nascita, matrimonio o morte) con documenti</string>
    </property>
   </action>
  </widget>

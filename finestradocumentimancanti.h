@@ -44,6 +44,13 @@ private slots:
     void Stampa();
     void Salva_CSV();
     void Esci();
+    void Aggiorna();
+    // Doppio click su una riga: apre (o seleziona, se gia' aperta) la
+    // scheda dell'albero a cui appartiene quella persona, e la centra/
+    // evidenzia sulla scena - stesso meccanismo di
+    // FinestraGrafica::Find_item_out/gestisciRichiestaSalto, qui richiamato
+    // da fuori dato che FinestraGrafica::vaiAlReale e' ora pubblico.
+    void VaiAlAlbero(int riga, int colonna);
 
 signals:
 //    void tabCloseRequested(int);

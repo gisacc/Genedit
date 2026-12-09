@@ -402,7 +402,7 @@
           <rect>
            <x>90</x>
            <y>90</y>
-           <width>401</width>
+           <width>521</width>
            <height>51</height>
           </rect>
          </property>
@@ -501,7 +501,7 @@
           <rect>
            <x>10</x>
            <y>250</y>
-           <width>401</width>
+           <width>601</width>
            <height>51</height>
           </rect>
          </property>
@@ -600,7 +600,7 @@
           <rect>
            <x>10</x>
            <y>410</y>
-           <width>401</width>
+           <width>601</width>
            <height>51</height>
           </rect>
          </property>
@@ -689,8 +689,8 @@
              <rect>
               <x>0</x>
               <y>0</y>
-              <width>935</width>
-              <height>478</height>
+              <width>945</width>
+              <height>491</height>
              </rect>
             </property>
             <layout class="QGridLayout" name="gridLayout_7">
@@ -856,22 +856,6 @@
  </tabstops>
  <resources/>
  <connections>
-  <connection>
-   <sender>buttonBox</sender>
-   <signal>accepted()</signal>
-   <receiver>Aggiungi_persona</receiver>
-   <slot>accept()</slot>
-   <hints>
-    <hint type="sourcelabel">
-     <x>488</x>
-     <y>561</y>
-    </hint>
-    <hint type="destinationlabel">
-     <x>488</x>
-     <y>291</y>
-    </hint>
-   </hints>
-  </connection>
   <connection>
    <sender>buttonBox</sender>
    <signal>rejected()</signal>

@@ -24,8 +24,8 @@ New_Tree::New_Tree(QWidget *parent)
 {
     ui->setupUi(this);
     //Cambia testo dei bottoni
-    ui->buttonBox->button(QDialogButtonBox::Ok)->setText("Salva ed Esci");
-    ui->buttonBox->button(QDialogButtonBox::Cancel)->setText("Esci senza salvare");
+    ui->buttonBox->button(QDialogButtonBox::Ok)->setText(tr("Salva ed Esci"));
+    ui->buttonBox->button(QDialogButtonBox::Cancel)->setText(tr("Esci senza salvare"));
     connect(ui->push_seleziona, SIGNAL(clicked()), this, SLOT(Seleziona()));
     connect(ui->buttonBox->button(QDialogButtonBox::Ok), SIGNAL(clicked()), this, SLOT(accetta()));
     connect(ui->buttonBox->button(QDialogButtonBox::Cancel), SIGNAL(clicked()), this, SLOT(rifiuta()));
@@ -54,6 +54,6 @@ void New_Tree::accetta()
 
 void New_Tree::Seleziona()
 {
-    QString dir = QFileDialog::getExistingDirectory(this, "Crea la nuova Directory", "c:\"", QFileDialog::ShowDirsOnly | QFileDialog::DontResolveSymlinks);
+    QString dir = QFileDialog::getExistingDirectory(this, tr("Crea la nuova Directory"), "c:\"", QFileDialog::ShowDirsOnly | QFileDialog::DontResolveSymlinks);
     ui->line_pathalbero->setText(dir);
 }

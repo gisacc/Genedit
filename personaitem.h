@@ -48,14 +48,20 @@ signals:
     void addProgenitor(const GestDbase::Persona& dati);         // Segnale emesso quando l'utente vuole inserire un nuovo progenitore
     void editPerson(const GestDbase::Persona& dati);            // Segnale emesso quando l'utente vuole visualizzare/correggere una persona
     void addPartner(const GestDbase::Persona& dati);            // Segnale emesso quando l'utente vuole inserire un partner alla persona selezionata
-//    void choosePartner(const GestDbase::Persona& dati);         // Segnale emesso quando l'utente vuole sostituire con un partner già esistente nell'albero
-    void selPartner(const GestDbase::Persona& dati);            // Segnale emesso quando l'utente vuole scegliere un partner già esistente nell'albero
-    void chooseParents(const GestDbase::Persona& dati);         // Segnale emesso quando l'utente vuole scegliere i genitori se già presenti
+//    void choosePartner(const GestDbase::Persona& dati);         // Segnale emesso quando l'utente vuole sostituire con un partner giï¿½ esistente nell'albero
+    void selPartner(const GestDbase::Persona& dati);            // Segnale emesso quando l'utente vuole scegliere un partner giï¿½ esistente nell'albero
+    void chooseParents(const GestDbase::Persona& dati);         // Segnale emesso quando l'utente vuole scegliere i genitori se giï¿½ presenti
     void addChildren(const GestDbase::Persona& dati);           // Segnale emesso quando l'utente vuole inserire figli* alla persona selezionata
     void delPerson(const GestDbase::Persona& dati);             // Segnale emesso quando l'utente vuole cancellare la persona selezionata
     void collateralTree(const GestDbase::Persona& dati);        // Segnale emesso quando l'utente vuole accedere ad un albero collaterale
     void personaDoubleClicked(const GestDbase::Persona& persona);
     void richiestaSalto(int idReale);
+    // Segnale emesso quando l'utente clicca sul quadratino di un partner
+    // agganciato per errore (tipicamente un omonimo sbagliato) e vuole
+    // sostituirlo con la persona corretta gia' presente nel database,
+    // aggiornando anche gli eventuali figli attribuiti per errore a quella
+    // coppia. Gestito da FinestraGrafica::CorreggiPartner.
+    void correggiPartner(const GestDbase::Persona& dati);
 protected: // Sovrascrive l'handler dell'evento mouse void
     void contextMenuEvent(QGraphicsSceneContextMenuEvent *event) override;
     void mouseDoubleClickEvent(QGraphicsSceneMouseEvent *event) override;

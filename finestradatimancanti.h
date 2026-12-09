@@ -44,6 +44,10 @@ private slots:
     void Stampa();
     void Salva_CSV();
     void Esci();
+    void Aggiorna();
+    // Doppio click su una riga: apre (o seleziona) la scheda dell'albero
+    // a cui appartiene la persona e la centra sulla scena.
+    void VaiAlAlbero(int riga, int colonna);
 
 //signals:
 //    void tabCloseRequested(int);

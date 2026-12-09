@@ -19,6 +19,7 @@
 #define FINESTRAGRAFICA_H
 
 #include "gestdbase.h"
+#include "alberocontroller.h"
 #include "personaitem.h"
 #include <QGraphicsScene>
 #include <QMap>
@@ -39,6 +40,19 @@ public:
                              GestDbase* database = nullptr);
     ~FinestraGrafica();
 
+    // Codice dell'albero (codice_Ana) mostrato in questa scheda: "0" per
+    // l'albero principale, altrimenti il codice del capostipite del ramo
+    // collaterale. Pubblico perche' altre finestre (es.
+    // FinestraDocumentiMancanti) devono poter verificare quale scheda gia'
+    // aperta corrisponde all'albero di una persona, prima di saltarci.
+    QString codiceAna() const { return m_codiceAna; }
+    // Centra la vista e seleziona la persona con questo codice (idscena
+    // reale, non ghost), se presente sulla scena corrente. Era "private
+    // slots" (mai usata tramite connect(), sempre chiamata direttamente):
+    // resa pubblica perche' ora viene richiamata anche da altre finestre
+    // (es. FinestraDocumentiMancanti) dopo aver aperto/selezionato la
+    // scheda giusta.
+    void vaiAlReale(int idReale);
 private:
     Ui::FinestraGrafica *ui;
     GestDbase* imp_dbase;
@@ -53,7 +67,7 @@ private:
     void setScene(QGraphicsScene *scene,const QList<GestDbase::Persona>& personeArray);
     void refreshScene();
     void highlightAndCenter(PersonaItem*);
-    int calcolaPunteggioGraduatoria(const GestDbase::Persona& p);
+    // Fase 5 refactoring: calcolaPunteggioGraduatoria spostata in AlberoController.
 
 private slots:
     void on_verticalSlider_valueChanged(int value);
@@ -65,9 +79,17 @@ private slots:
     void ChooseParent(const GestDbase::Persona& persona);
     void AddDelRow(const GestDbase::Persona& persona);
     void AccessCollateralTree(const GestDbase::Persona& persona);
+    // Gestisce il segnale PersonaItem::correggiPartner: individua
+    // l'ancoraggio (la persona di questo albero con cui "persona" risulta
+    // in coppia), fa scegliere la persona corretta e delega a
+    // GestDbase::sostituisciPartnerErrato la correzione di matrimonio e
+    // figli. Applicabile SOLO se "persona" e' un partner (m_partner!=0,
+    // libero o di un ramo collaterale), MAI su un discendente diretto di
+    // sangue (m_partner==0): vedi il controllo in cima all'implementazione.
+    void CorreggiPartner(const GestDbase::Persona& persona);
     void Find_item_out(void);
     void close_window(void);
-    void vaiAlReale(int);
+//    void vaiAlReale(int);
     void gestisciRichiestaSalto(int idReale);
 
 protected:

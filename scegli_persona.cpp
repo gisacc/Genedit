@@ -29,7 +29,7 @@ d_ui->tableWidget->setColumnCount(1);
 d_ui->tableWidget->setColumnWidth(0,d_ui->tableWidget->width());
 d_ui->tableWidget->verticalHeader()->hide();
 QStringList titolo;
-titolo << "Selezionare la persona";
+titolo << tr("Selezionare la persona");
 d_ui->tableWidget->setHorizontalHeaderLabels(titolo);
 d_ui->tableWidget->setSelectionMode(QAbstractItemView::SingleSelection);
 d_ui->tableWidget->setSelectionBehavior(QAbstractItemView::SelectRows);

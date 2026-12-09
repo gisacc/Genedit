@@ -48,6 +48,13 @@
         </spacer>
        </item>
        <item>
+        <widget class="QPushButton" name="ButtonAggiorna">
+         <property name="text">
+          <string>Aggiorna</string>
+         </property>
+        </widget>
+       </item>
+       <item>
         <widget class="QPushButton" name="ButtonCSV">
          <property name="text">
           <string>Salva CSV</string>

@@ -26,7 +26,7 @@ Scegli_documento::Scegli_documento(QWidget *parent,QString path_archivio_documen
 e_ui->setupUi(this);
 path2=path_archivio_documenti;
 connect(e_ui->cercadocumento,SIGNAL(clicked()),this,SLOT(cerca()));
-QStringList dati={"Atto di nascita","Atto di matrimonio","Processetto matrimoniale","Atto di morte","Altro"};
+QStringList dati={tr("Atto di nascita"),tr("Atto di matrimonio"),tr("Processetto matrimoniale"),tr("Atto di morte"),tr("Altro")};
 e_ui->tipodocumento->addItems(dati);
 }
 

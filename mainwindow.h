@@ -38,7 +38,7 @@ class MainWindow : public QMainWindow
     Q_OBJECT
 
 public:
-    MainWindow(QString nomealberogenealogico,QString pathalberogenealogico,QWidget *parent = nullptr);
+    MainWindow(QString nomealberogenealogico,QString pathalberogenealogico,QString linguascelta, QWidget *parent = nullptr);
     ~MainWindow();
     QSettings *impostazioni;
     New_Tree *albero;
@@ -46,10 +46,11 @@ public:
     QString Albero_corrente,Path_corrente;
     GestDbase *imp_dbase2;
 //    QSqlDatabase db;
-    Ui::MainWindow *ui;
     void caricaEMostra();
+    Ui::MainWindow *ui;
 
 private:
+    QString lingua_corrente;
     QMessageBox msgBox;
     Relazione *CWC;
     FinestraGrafica *finestra3;
@@ -59,6 +60,8 @@ private:
     void writeSettings(void);
     QString NomeFileSettings;
     QString escapeCsvField(QString);
+    void apriRecordGrezzi();
+    // Fase 3 refactoring: convertiDataGedcom/estraiCittaGedcom spostate in GedcomImporter.
 
 private slots:
     void esciApp(void);
@@ -66,10 +69,16 @@ private slots:
     void selezionaAlbero(void);
     void nuovoAlbero(void);
     void docMancanti(void);
+    void docAnno(void);
     void datiMancanti(void);
     void closeTab(int index);
     void helpPage(void);
     void exp_csv(void);
     void relazione(void);
+    void cambiaLinguaInItaliano();
+    void cambiaLinguaInEnglish();
+    void cercaDoppi();
+    void importaFileGed();
+    void cercaRecordOrfani();
 };
 #endif // MAINWINDOW_H

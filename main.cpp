@@ -21,21 +21,55 @@
 #include <QFileInfo>
 #include <QSplashScreen>
 #include <QThread>
-
+#include <QSettings>
+#include <QTranslator>
+#include <QLocale>
+#include <QScreen>
 
 int main(int argc, char *argv[])
 {
     QString nomealbero="";
     QString pathalbero="";
     QApplication a(argc, argv);
-
     QPixmap pixmap(":/images/splashscreen.png");
+
+    QScreen *screen = QApplication::primaryScreen();
+    if (screen)
+    {
+        QRect screenGeometry = screen->geometry();
+        int screenWidth = screenGeometry.width();
+        int screenHeight = screenGeometry.height();
+
+        // Definisci la dimensione massima della splash screen (es. max 50% dello schermo)
+        int maxSplashWidth = screenWidth * 0.8;
+        int maxSplashHeight = screenHeight * 0.8;
+
+        // Se l'immagine è più grande della dimensione massima calcolata, ridimensionala proporzionalmente
+        if (pixmap.width() > maxSplashWidth || pixmap.height() > maxSplashHeight) {
+            pixmap = pixmap.scaled(maxSplashWidth, maxSplashHeight,
+                                   Qt::KeepAspectRatio,
+                                   Qt::SmoothTransformation); // Mantiene l'immagine definita
+        }
+    }
+
     QSplashScreen *splash = new QSplashScreen(pixmap);
     splash->show();
-    splash->showMessage("Caricamento configurazione...", Qt::AlignBottom | Qt::AlignCenter, Qt::white);
+    splash->showMessage("Loading configuration...", Qt::AlignBottom | Qt::AlignCenter, Qt::white);
     QThread::msleep(1000);
 
     QString nome_file_settings = QApplication::applicationDirPath() + "/genealogia_settings.ini";
+    QSettings settings(nome_file_settings, QSettings::IniFormat);
+
+    // Se la chiave "lingua" non esiste, usa la lingua di sistema (es. "it" o "en") come predefinita
+    QString lingua_default = QLocale::system().name().section('_', 0, 0); // Estrae solo "it" o "en"
+    QString lingua_scelta = settings.value("Interfaccia/lingua", lingua_default).toString();
+
+    QTranslator translator;
+    // Carica il file genedit_it.qm o genedit_en.qm dalle risorse (es. sotto il prefisso ":/i18n")
+    if (translator.load(":/i18n/translations/genedit_" + lingua_scelta))
+    {
+        a.installTranslator(&translator);
+    }
 
     if (!QFileInfo::exists(nome_file_settings))
         {
@@ -51,7 +85,7 @@ int main(int argc, char *argv[])
             }
         }
 
-    MainWindow w(nomealbero,pathalbero);
+    MainWindow w(nomealbero, pathalbero, lingua_scelta);
     if (w.Path_corrente.isEmpty())
     {
         return 0; // Non mostrare nemmeno la finestra

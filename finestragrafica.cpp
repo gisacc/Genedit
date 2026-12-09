@@ -16,6 +16,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 #include "finestragrafica.h"
+#include "alberocontroller.h"
 #include "ui_finestragrafica.h"
 #include "personaitem.h"
 #include "relazioneitem.h"
@@ -36,8 +37,8 @@
 #include <QTimer>
 #include <QWheelEvent>
 
-// \u00E0 à \u00E8 è  \u00E9 é  \u00EC  ì  \u00F2 ò   \u00F9 ù
-// \u00C0 à \u00C8 è  \u00C9 é  \u00CC  ì  \u00D2 ò   \u00D9 ù    maiuscole
+// \u00E0 ï¿½ \u00E8 ï¿½  \u00E9 ï¿½  \u00EC  ï¿½  \u00F2 ï¿½   \u00F9 ï¿½
+// \u00C0 ï¿½ \u00C8 ï¿½  \u00C9 ï¿½  \u00CC  ï¿½  \u00D2 ï¿½   \u00D9 ï¿½    maiuscole
 
 FinestraGrafica::FinestraGrafica(QWidget *parent, const QString &codice_Ana, const QString &Path_corrente2, GestDbase* database)
     : QDialog(parent)
@@ -84,7 +85,7 @@ FinestraGrafica::FinestraGrafica(QWidget *parent, const QString &codice_Ana, con
     if (imp_dbase)
         refreshScene();
     else
-        dialog_chiedi2("ATTENZIONE", "Puntatore GestDbase nullo in FinestraGrafica!");
+        dialog_chiedi2(tr("ATTENZIONE"), tr("Puntatore imp_dbase nullo in FinestraGrafica!"));
 }
 
 FinestraGrafica::~FinestraGrafica()
@@ -96,7 +97,7 @@ void FinestraGrafica::close_window()
 {
     MainWindow *mainwindow = qobject_cast<MainWindow *>(window());
     if (!mainwindow)
-        return; // Evita il crash se la finestra è floating o diversa
+        return; // Evita il crash se la finestra ï¿½ floating o diversa
     int currentTab = mainwindow->ui->tabWidget->indexOf(this);
     // Non permettere mai di chiudere il tab 0 (Albero Principale)
     if (currentTab > 0)
@@ -144,6 +145,10 @@ void FinestraGrafica::popolaScena(const QList<GestDbase::Persona>& personeArray)
             QObject::connect(item, &PersonaItem::delPerson,     this, &FinestraGrafica::AddDelRow);
             QObject::connect(item, &PersonaItem::collateralTree,this, &FinestraGrafica::AccessCollateralTree);
             QObject::connect(item, &PersonaItem::personaDoubleClicked, this, &FinestraGrafica::EditItem);
+            QObject::connect(item, &PersonaItem::correggiPartner, this, &FinestraGrafica::CorreggiPartner);
+
+            // Gemini <-- AGGIUNGI QUESTA RIGA: permette di intercettare il salto dal quadratino blu
+            connect(item, &PersonaItem::richiestaSalto, this, &FinestraGrafica::gestisciRichiestaSalto);
         }
         else
         {
@@ -167,6 +172,28 @@ void FinestraGrafica::popolaRelazioni(const QList<GestDbase::Relazione>& relazio
     }
 }
 
+/*
+// nuovo popolarelazioni consigliato da Claude
+void FinestraGrafica::popolaRelazioni(const QList<GestDbase::Relazione>& relazioniArray)
+{
+    for (const auto& rel : relazioniArray)
+    {
+        PersonaItem *p1 = m_personaItemMap.value(rel.idGenitore1);
+        PersonaItem *p2 = m_personaItemMap.value(rel.idGenitore2);
+
+        PersonaItem *figlio = nullptr;
+        if (rel.idFiglio != 0)
+        {
+            figlio = m_personaItemMap.value(rel.idFiglio);
+            if (!figlio)
+                continue; // dato incoerente: il figlio atteso non ï¿½ sulla scena, salta questa relazione
+        }
+
+        if (p1 && p2)
+            m_scene->addItem(new RelazioneItem(p1, p2, figlio));
+    }
+}*/
+
 void FinestraGrafica::vaiAlReale(int idReale)
 {
     // 1. Cerchiamo l'originale nella mappa degli item
@@ -174,12 +201,12 @@ void FinestraGrafica::vaiAlReale(int idReale)
     {
         PersonaItem *target = m_personaItemMap.value(idReale);
         // 2. Centra la visuale sull'item reale
-        // Se FinestraGrafica è una QGraphicsView:
+        // Se FinestraGrafica ï¿½ una QGraphicsView:
         highlightAndCenter(target);
     }
     else
     {
-        dialog_chiedi2("ATTENZIONE", "L'elemento non \u00E8 presente sulla scena");
+        dialog_chiedi2(tr("ATTENZIONE"), tr("L'elemento non \u00E8 presente sulla scena"));
     }
 }
 
@@ -233,7 +260,7 @@ void FinestraGrafica::refreshScene()
     if (m_firstLoad && !m_codiceAna.isEmpty())
     {
         // Cerchiamo l'item nella mappa appena popolata
-        // Nota: uso toInt() perché la tua mappa usa int (idscena o codice) come chiave
+        // Nota: uso toInt() perchï¿½ la tua mappa usa int (idscena o codice) come chiave
         int idCercato = m_codiceAna.toInt();
         if (m_personaItemMap.contains(idCercato))
         {
@@ -282,7 +309,7 @@ void FinestraGrafica::agg_pers(QString codice,QString partner, QString codice_pa
         if (!codiceTarget.isEmpty())
         {
             int idCercato = codiceTarget.toInt();
-            // Il timer asincrono dà tempo alla QGraphicsView di elaborare il nuovo layout geometrico
+            // Il timer asincrono dï¿½ tempo alla QGraphicsView di elaborare il nuovo layout geometrico
             QTimer::singleShot(150, this, [this, idCercato]() {
                 this->vaiAlReale(idCercato);
             });
@@ -314,7 +341,7 @@ void FinestraGrafica::AddPartner(const GestDbase::Persona& persona)
     QString testo=persona.m_codice;                 // in testo ci sono i dati anagrafici della persona della quale inseriamo il coniuge
     if (persona.m_partner!=0 && persona.m_collaterale!=m_codiceAna.toInt())
     {
-        dialog_chiedi2("Attenzione, il partner di questa persona deve essere inserito tramite un albero collaterale!","");
+        dialog_chiedi2(tr("Attenzione"), tr("Il partner di questa persona deve essere inserito tramite un albero collaterale!"));
         return;
     }
     QString codice1=persona.m_codice;
@@ -325,13 +352,13 @@ void FinestraGrafica::AddPartner(const GestDbase::Persona& persona)
 /*void FinestraGrafica::ChoosePartner(const GestDbase::Persona& persona)
 {
 // controlla quanti partner ci sono
-    // se è zero, esce con segnale di errore
-    // se è solo uno, chiede la conferma  e poi apre la window di scelta del nuovo partner
-    // se sono più di uno, bisogna scegliere quale bisogna modificare
+    // se ï¿½ zero, esce con segnale di errore
+    // se ï¿½ solo uno, chiede la conferma  e poi apre la window di scelta del nuovo partner
+    // se sono piï¿½ di uno, bisogna scegliere quale bisogna modificare
 
     QString codicePartner2;
     QString sessoPartner2;
-    QString codicePartner1=persona.m_codice;       // quindi codicePartner1 è quello su cui si è cliccato
+    QString codicePartner1=persona.m_codice;       // quindi codicePartner1 ï¿½ quello su cui si ï¿½ cliccato
     QString sessoPartner1=persona.m_sesso;
     QStringList matrimoni=imp_dbase->get_marriage_datas(codicePartner1,2,m_codiceAna);
     int numero_matrimoni=matrimoni.length()/13;
@@ -355,12 +382,12 @@ void FinestraGrafica::AddPartner(const GestDbase::Persona& persona)
             m_partner=matrimoni[7]+" "+matrimoni[8]+" "+matrimoni[9];
         if (!dialog_chiedi("Attenzione! Vuoi modificare il partner "+m_partner+"?","Ok per modificarli, No per tornare indietro"))
             return;
-        if (sessoPartner1=="M")     // il progenitore è maschio
+        if (sessoPartner1=="M")     // il progenitore ï¿½ maschio
         {
             codicePartner2=matrimoni[1];
             sessoPartner2="F";
         }
-        else if (sessoPartner1=="F")    // il progenitore è donna
+        else if (sessoPartner1=="F")    // il progenitore ï¿½ donna
         {
             codicePartner2=matrimoni[0];
             sessoPartner2="M";
@@ -372,7 +399,7 @@ void FinestraGrafica::AddPartner(const GestDbase::Persona& persona)
             int indice=crea.d_ui->tableWidget->currentRow();
 //            QString testo=elencoPersone[indice];
             QString codicePartner3=elencoPersone[indice].section(' ',0,0);
-            imp_dbase->edit_marr(codicePartner1 , codicePartner2 , codicePartner3,sessoPartner1);
+            imp_dbase->edit_marr(codicePartner1 , codicePartner2 , codicePartner3);
         }
 
 
@@ -388,12 +415,12 @@ void FinestraGrafica::AddPartner(const GestDbase::Persona& persona)
     {
         int indice=crea.d_ui->tableWidget->currentRow();
         codicePartner2=elencoCodici[indice];
-        if (sessoPartner1=="M")         // il progenitore è maschio
+        if (sessoPartner1=="M")         // il progenitore ï¿½ maschio
         {
             codicePartner2=matrimoni[indice*7+1];
             agg_pers("0","0", codicePartner1, codicePartner2);
         }
-        else if (sessoPartner1=="F")    // il progenitore è donna
+        else if (sessoPartner1=="F")    // il progenitore ï¿½ donna
         {
             codicePartner2=matrimoni[indice*7+0];
             agg_pers("0","0", codicePartner2, codicePartner1);
@@ -424,7 +451,7 @@ void FinestraGrafica::SelPartner(const GestDbase::Persona& persona1)
     // 2. Apriamo la finestra di scelta
     QStringList elencoPersone = imp_dbase->get_persone(sesso_partner2);
     Scegli_persona dialog(this, elencoPersone);
-    dialog.setWindowTitle("Seleziona il Partner dal database");
+    dialog.setWindowTitle(tr("Seleziona il Partner dal database"));
 
     // CRITICO: Usciamo subito se l'utente annulla o preme la X
     if (dialog.exec() != QDialog::Accepted)
@@ -441,7 +468,7 @@ void FinestraGrafica::SelPartner(const GestDbase::Persona& persona1)
 
     if (parti.isEmpty() || parti[0].trimmed().isEmpty())
     {
-        dialog_chiedi2("Errore","Formato dei dati non valido nella riga selezionata.");
+        dialog_chiedi2(tr("Errore"),tr("Formato dei dati non valido nella riga selezionata."));
         return;
     }
 
@@ -463,7 +490,7 @@ void FinestraGrafica::SelPartner(const GestDbase::Persona& persona1)
     // =========================================================================
     if (!legami_partner1 && !legami_partner2)
     {
-        // Scegliamo di mantenere fermo chi è già nell'albero principale (Codice_ana == "0")
+        // Scegliamo di mantenere fermo chi ï¿½ giï¿½ nell'albero principale (Codice_ana == "0")
         if (codice_ana1 == 0)
         {
             // Persona2 viene assorbita nell'albero "0" di Persona1
@@ -473,7 +500,7 @@ void FinestraGrafica::SelPartner(const GestDbase::Persona& persona1)
         }
         else
         {
-            // Altrimenti (Persona2 è a "0" o preferiamo Persona2), Persona1 viene assorbita da Persona2
+            // Altrimenti (Persona2 ï¿½ a "0" o preferiamo Persona2), Persona1 viene assorbita da Persona2
             imp_dbase->assorbiPartnerLibero(codice_partner1, codice_partner2, codice_ana2);
             codice_ana1 = codice_ana2;
             partner1 = codice_partner2.toInt();
@@ -481,7 +508,7 @@ void FinestraGrafica::SelPartner(const GestDbase::Persona& persona1)
         valoreGhost = 0; // Nessun ghost necessario
     }
     // =========================================================================
-    // CASO B: SOLO PERSONA 2 È LIBERA (Viene assorbita da Persona 1)
+    // CASO B: SOLO PERSONA 2 ï¿½ LIBERA (Viene assorbita da Persona 1)
     // =========================================================================
     else if (!legami_partner2)
     {
@@ -491,7 +518,7 @@ void FinestraGrafica::SelPartner(const GestDbase::Persona& persona1)
         valoreGhost = 0;
     }
     // =========================================================================
-    // CASO C: SOLO PERSONA 1 È LIBERA (Viene assorbita da Persona 2)
+    // CASO C: SOLO PERSONA 1 ï¿½ LIBERA (Viene assorbita da Persona 2)
     // =========================================================================
     else if (!legami_partner1)
     {
@@ -501,12 +528,12 @@ void FinestraGrafica::SelPartner(const GestDbase::Persona& persona1)
         valoreGhost = 0;
     }
     // =========================================================================
-    // CASO D: ENTRAMBI HANNO GIÀ DEI LEGAMI STRUTTURATI -> SCATTA LA GRADUATORIA GHOST
+    // CASO D: ENTRAMBI HANNO GIï¿½ DEI LEGAMI STRUTTURATI -> SCATTA LA GRADUATORIA GHOST
     // =========================================================================
     else
     {
-        int score1 = calcolaPunteggioGraduatoria(persona1);
-        int score2 = calcolaPunteggioGraduatoria(persona2);
+        int score1 = AlberoController::calcolaPunteggioGraduatoria(persona1);
+        int score2 = AlberoController::calcolaPunteggioGraduatoria(persona2);
 
         if (score1 >= score2)
         {
@@ -532,32 +559,8 @@ void FinestraGrafica::SelPartner(const GestDbase::Persona& persona1)
     refreshScene();
 }
 
-int FinestraGrafica::calcolaPunteggioGraduatoria(const GestDbase::Persona& p)
-{
-    bool isDiscendenteDiretto = (p.m_partner == 0);
-    bool isAlberoPrincipale    = (p.m_codiceana == 0);
-    bool haAlberoCollaterale   = (p.m_collaterale != 0);
-    bool isMaschio             = (p.m_sesso == "M");
-
-    // 2a) partner=0, codice_ana=0, sesso=M
-    if (isDiscendenteDiretto && isAlberoPrincipale && isMaschio) return 8;
-    // 2b) partner=0, codice_ana=0, sesso=F
-    if (isDiscendenteDiretto && isAlberoPrincipale && !isMaschio) return 7;
-    // 2c) partner!=0, codice_ana!=0, codice_coll=codice_ana, sesso=M
-    if (!isDiscendenteDiretto && !isAlberoPrincipale && haAlberoCollaterale && isMaschio) return 6;
-    // 2d) partner!=0, codice_ana!=0, codice_coll=codice_ana, sesso=F
-    if (!isDiscendenteDiretto && !isAlberoPrincipale && haAlberoCollaterale && !isMaschio) return 5;
-    // 2e) partner=0, codice_ana!=0, sesso=M
-    if (isDiscendenteDiretto && !isAlberoPrincipale && isMaschio) return 4;
-    // 2f) partner=0, codice_ana!=0, sesso=F
-    if (isDiscendenteDiretto && !isAlberoPrincipale && !isMaschio) return 3;
-    // 2g) partner!=0, codice_ana!=0, sesso=M
-    if (!isDiscendenteDiretto && !isAlberoPrincipale && isMaschio) return 2;
-    // 2h) partner!=0, codice_ana!=0, sesso=F
-    if (!isDiscendenteDiretto && !isAlberoPrincipale && !isMaschio) return 1;
-
-    return 0;
-}
+// Fase 5 refactoring: calcolaPunteggioGraduatoria spostata in
+// AlberoController (logica pura, senza dipendenze da dialog/widget).
 
 // ////////////////////////////////////////////////////////
 void FinestraGrafica::AddFigli(const GestDbase::Persona& persona)
@@ -567,7 +570,7 @@ void FinestraGrafica::AddFigli(const GestDbase::Persona& persona)
 
     QString codicePartner2;
     QString sessoPartner2;
-    QString codicePartner1=persona.m_codice;       // quindi codicePartner1 è quello su cui si è cliccato
+    QString codicePartner1=persona.m_codice;       // quindi codicePartner1 ï¿½ quello su cui si ï¿½ cliccato
     QString sessoPartner1=persona.m_sesso;
     if (sessoPartner1=="M")
         sessoPartner2="F";
@@ -582,18 +585,18 @@ void FinestraGrafica::AddFigli(const GestDbase::Persona& persona)
         // codicePartner1 progenitore - matrimoni 0///////////////////////////////////
         if (numero_matrimoni==0)
         {
-            dialog_chiedi2("Attenzione","Non \u00C8 possibile aggiungere figli ad una persona senza coniuge!");
+            dialog_chiedi2(tr("Attenzione"),tr("Non \u00C8 possibile aggiungere figli ad una persona senza coniuge!"));
             return;
         }
         // codicePartner1 progenitore - matrimoni 1///////////////////////////////////
         else if (numero_matrimoni==1)
         {
-            if (sessoPartner1=="M")     // il progenitore è maschio
+            if (sessoPartner1=="M")     // il progenitore ï¿½ maschio
             {
                 codicePartner2=matrimoni[1];
                 agg_pers("0","0", codicePartner1, codicePartner2,"0");
             }
-            else if (sessoPartner1=="F")    // il progenitore è donna
+            else if (sessoPartner1=="F")    // il progenitore ï¿½ donna
             {
                 codicePartner2=matrimoni[0];
                 agg_pers("0","0", codicePartner2, codicePartner1,"0");
@@ -615,7 +618,7 @@ void FinestraGrafica::AddFigli(const GestDbase::Persona& persona)
                 }
                 else
                 {
-                    elencoConiugi.append("Codice Partner N. " + codice + " (Dati incompleti nel DB)");
+                    elencoConiugi.append(tr("Codice Partner N. ") + codice + tr(" (Dati incompleti nel DB)"));
                 }
             }
             Scegli_persona crea(this,elencoConiugi);
@@ -626,23 +629,23 @@ void FinestraGrafica::AddFigli(const GestDbase::Persona& persona)
                 if (indice == -1)
                     return; // Sicurezza se l'utente accetta senza riga selezionata
                 codicePartner2=elencoCodici[indice];
-                if (sessoPartner1=="M")         // il progenitore è maschio
+                if (sessoPartner1=="M")         // il progenitore ï¿½ maschio
                     agg_pers("0","0", codicePartner1, codicePartner2,"0");
-                else if (sessoPartner1=="F")    // il progenitore è donna
+                else if (sessoPartner1=="F")    // il progenitore ï¿½ donna
                     agg_pers("0","0", codicePartner2, codicePartner1,"0");
             }
             else
                 return;
         }
     }
-    else   // è un partner, quindi si può già manovrare
+    else   // ï¿½ un partner, quindi si puï¿½ giï¿½ manovrare
     {
         // codicePartner2 progenitore ////////////////////////////////////////////////
         int codice=persona.m_partner;
-        codicePartner2=QString::number(codice);   // non è un progenitore, quindi nel child ha il codice del partner progenitore
-        if (sessoPartner1=="M")         // il partner del progenitore è maschio
+        codicePartner2=QString::number(codice);   // non ï¿½ un progenitore, quindi nel child ha il codice del partner progenitore
+        if (sessoPartner1=="M")         // il partner del progenitore ï¿½ maschio
             agg_pers("0","0", codicePartner1, codicePartner2,"0");       // child=codice padre, padre e madre
-        else if (sessoPartner1=="F")    // il progenitore è donna
+        else if (sessoPartner1=="F")    // il progenitore ï¿½ donna
             agg_pers("0","0", codicePartner2, codicePartner1,"0");       // child= codice madre, padre e madre
     }
 }
@@ -659,13 +662,13 @@ void FinestraGrafica::ChooseParent(const GestDbase::Persona& persona)
     QString partner=QString::number(persona.m_partner);
     QString codiceEna=QString::number(persona.m_codiceana);
 
-    if (partner!="0" && collaterale!=m_codiceAna)     // è un partner, e non ci troviamo nell'albero collaterale
+    if (partner!="0" && collaterale!=m_codiceAna)     // ï¿½ un partner, e non ci troviamo nell'albero collaterale
     {
         dialog_chiedi2("\u00C9 possibile attribuire i genitori solo in un albero collaterale!","");
         return;
     }
     if ((partner=="0" && codiceEna==m_codiceAna) || (partner!="0" && collaterale==m_codiceAna))
-    // se fa parte dell'albero,                    o è un partner, ma è il suo albero collaterale
+    // se fa parte dell'albero,                    o ï¿½ un partner, ma ï¿½ il suo albero collaterale
     {
         if (codicePadre=="0" && codiceMadre=="0")
         // se non ci sono i genitori
@@ -722,15 +725,15 @@ void FinestraGrafica::AddDelRow(const GestDbase::Persona& persona)
         familiare=true;
     else
         familiare=false;
-    if ((familiare) && (imp_dbase->check_presence_partner(Codice)))   // se c'è un coniuge è prima da eliminare
+    if ((familiare) && (imp_dbase->check_presence_partner(Codice)))   // se c'ï¿½ un coniuge ï¿½ prima da eliminare
     {
         dialog_chiedi2("Questa persona ha un partner; non \u00E8 possibile cancellarla! Bisogna cancellare prima il partner!","");
         return;
     }
-    if (! dialog_chiedi("Attenzione! Sei proprio sicuro di voler cancellare questa persona?","Ok per cancellare, No per tornare indietro"))
+    if (! dialog_chiedi(tr("Attenzione! Sei proprio sicuro di voler cancellare questa persona?"),tr("Ok per cancellare, No per tornare indietro")))
         return;
     else
-        imp_dbase->delete_item(Codice,"0");
+        imp_dbase->delete_item(Codice);
     refreshScene();
 }
 
@@ -753,7 +756,7 @@ void FinestraGrafica::AccessCollateralTree(const GestDbase::Persona& persona)
         return;
 
     // =========================================================================
-    // CONTROLlo SE LA FINESTRA DELL'ALBERO COLLATERALE È GIÀ APERTA
+    // CONTROLlo SE LA FINESTRA DELL'ALBERO COLLATERALE ï¿½ GIï¿½ APERTA
     // =========================================================================
     int totalTabs = mainwindow->ui->tabWidget->count();
     for (int i = 0; i < totalTabs; ++i)
@@ -764,6 +767,11 @@ void FinestraGrafica::AccessCollateralTree(const GestDbase::Persona& persona)
             if (finestraEsistente->m_codiceAna == Codice_ana)
             {
                 mainwindow->ui->tabWidget->setCurrentIndex(i);
+                // Il tab era gia' aperto: puo' contenere dati non aggiornati
+                // (es. un matrimonio creato dopo l'ultima apertura di questo
+                // tab, come un partner "ghost" aggiunto nel frattempo).
+                // Ricarichiamo la scena da zero prima di navigare.
+                finestraEsistente->refreshScene();
                 finestraEsistente->vaiAlReale(Codice_ana.toInt());
                 return; // Usciamo subito senza creare duplicati!
             }
@@ -797,6 +805,125 @@ void FinestraGrafica::AccessCollateralTree(const GestDbase::Persona& persona)
     mainwindow->ui->tabWidget->setCurrentIndex(numero_tab);
 }
 
+void FinestraGrafica::CorreggiPartner(const GestDbase::Persona& persona)
+{
+    if (!imp_dbase)
+        return;
+    // GUARDIA FONDAMENTALE: questa correzione ha senso SOLO se "persona" e' un partner - libero o appartenente
+    // a un albero collaterale - non un discendente diretto di sangue di questo albero. m_partner==0 e' esattamente
+    // il campo che distingue le due cose in tutto il resto del codice (vedi AlberoController::calcolaPunteggioGraduatoria:
+    // isDiscendenteDiretto = (p.m_partner == 0)). Un discendente diretto non puo' essere "sostituito" da qui: non e'
+    // un aggancio erroneo, e' un legame di sangue - cambiarlo per errore romperebbe l'albero.
+    if (persona.m_partner == 0)
+    {
+        dialog_chiedi2(tr("Attenzione"),
+                       tr("Questa persona e' un discendente diretto di sangue di questo albero, non un "
+                          "partner esterno: la correzione si applica solo a partner non appartenenti "
+                          "all'albero, o appartenenti eventualmente a un ramo collaterale."));
+        return;
+    }
+
+    // 1. Troviamo l'ANCORAGGIO: la persona di QUESTO albero con cui
+    // "persona" risulta in coppia. Usiamo le relazioni gia' calcolate per
+    // la scena corrente (imp_dbase->relazioniArray, popolate dall'ultima
+    // retrieveElement1): una relazione di coppia ha idFiglio==0, e per
+    // come AlberoLayoutEngine::retrieveElement2 le costruisce, il partner
+    // e' sempre idGenitore2, il progenitore/ancoraggio idGenitore1. Non
+    // serve quindi una query aggiuntiva: il dato e' gia' qui, coerente con
+    // cio' che si vede a schermo.
+    int idAncora = 0;
+    for (const GestDbase::Relazione &rel : imp_dbase->relazioniArray)
+    {
+        if (rel.idFiglio == 0 && rel.idGenitore2 == persona.m_idscena)
+        {
+            idAncora = rel.idGenitore1;
+            break;
+        }
+    }
+    // Un idscena > 1000000 e' un ghost (vedi PersonaItem/AlberoLayoutEngine):
+    // non ha senso correggere un partner il cui "coniuge sulla scena" e' in
+    // realta' un ghost proveniente da un altro albero.
+    if (idAncora == 0 || idAncora > 1000000)
+    {
+        dialog_chiedi2(tr("Attenzione"),
+                       tr("Questa persona non risulta come partner di nessuno in questo albero "
+                          "(o il/la coniuge visualizzato/a e' un ghost): impossibile individuare "
+                          "il matrimonio da correggere."));
+        return;
+    }
+    QString codiceAncora = QString::number(idAncora);
+    QString codicePartnerErrato = persona.m_codice;
+
+    if (codicePartnerErrato == codiceAncora)
+    {
+        dialog_chiedi2(tr("Errore"), tr("Dati incoerenti: la persona coincide con il proprio ancoraggio."));
+        return;
+    }
+
+    // 2. Chiediamo conferma, mostrando con chi risulta attualmente sposata,
+    // cosi' l'utente puo' verificare di aver cliccato sulla persona giusta
+    // prima di procedere.
+    QString nomeAncora = imp_dbase->getAnagraficaNomeCompleto(codiceAncora);
+    QString nomePersona = (persona.m_nome + " " + persona.m_cognome).trimmed();
+    if (!dialog_chiedi(tr("Correggi partner"),
+                       tr("\"%1\" risulta sposato/a con \"%2\" in questo albero.\n\n"
+                          "Se si tratta di un omonimo sbagliato, nella finestra successiva scegli "
+                          "la persona corretta gia' presente nel database (dello stesso sesso).\n"
+                          "Verranno aggiornati sia il matrimonio sia gli eventuali figli attribuiti "
+                          "per errore a questa coppia.\n\nProcedere?")
+                           .arg(nomePersona, nomeAncora.isEmpty() ? codiceAncora : nomeAncora)))
+        return;
+
+    // 3. Selezione della persona corretta: stesso sesso dell'omonimo
+    // errato (stiamo correggendo un'identita', non organizzando un nuovo
+    // matrimonio), esclusa implicitamente se stessa (verificato sotto).
+    // Determina il sesso opposto a quello della persona da correggere
+    QString sessoOpposto = (persona.m_sesso == "M") ? "F" : "M";
+    // Filtra l'elenco dei candidati per sesso opposto
+    QStringList elencoPersone = imp_dbase->get_persone(sessoOpposto);
+
+//    QStringList elencoPersone = imp_dbase->get_persone(persona.m_sesso);
+    Scegli_persona dialog(this, elencoPersone);
+    dialog.setWindowTitle(tr("Seleziona la persona corretta dal database"));
+
+    if (dialog.exec() != QDialog::Accepted)
+        return;
+
+    int riga = dialog.d_ui->tableWidget->currentRow();
+    if (riga == -1 || !dialog.d_ui->tableWidget->item(riga, 0))
+        return; // Nessuna selezione
+
+    QString rigaIntera = dialog.d_ui->tableWidget->item(riga, 0)->text();
+    QStringList parti = rigaIntera.split(" - ");
+    if (parti.isEmpty() || parti[0].trimmed().isEmpty())
+    {
+        dialog_chiedi2(tr("Errore"), tr("Formato dei dati non valido nella riga selezionata."));
+        return;
+    }
+    QString codicePartnerCorretto = parti[0].trimmed();
+
+    if (codicePartnerCorretto == codicePartnerErrato)
+    {
+        dialog_chiedi2(tr("Attenzione"), tr("Hai selezionato la stessa persona gia' presente: nessuna modifica effettuata."));
+        return;
+    }
+    if (codicePartnerCorretto == codiceAncora)
+    {
+        dialog_chiedi2(tr("Attenzione"), tr("Non puoi selezionare l'ancoraggio stesso come partner corretto."));
+        return;
+    }
+
+    // 4. Applichiamo la correzione (matrimonio + figli + campo Partner,
+    // tutto in un'unica transazione: vedi RelazioniRepository).
+    if (imp_dbase->sostituisciPartnerErrato(codiceAncora, codicePartnerErrato, codicePartnerCorretto))
+    {
+        dialog_chiedi2(tr("Operazione completata"), tr("Il partner e' stato corretto: matrimonio e figli aggiornati."));
+        refreshScene();
+    }
+    // In caso di fallimento, sostituisciPartnerErrato ha gia' mostrato
+    // l'errore specifico (e fatto rollback): non serve altro qui.
+}
+
 void FinestraGrafica::Find_item_out(void)
 {
     if (ui->lineEdit->text().isEmpty() && ui->lineEdit_2->text().isEmpty() && ui->lineEdit_3->text().isEmpty())
@@ -812,7 +939,7 @@ void FinestraGrafica::Find_item_out(void)
 
     if (itemsTrovati.isEmpty())
     {
-        dialog_chiedi2("Ricerca fallita", "Nessuna persona trovata con questo nome");
+        dialog_chiedi2(tr("Ricerca fallita"), tr("Nessuna persona trovata con questo nome"));
         return;
     }
 //    Scegli_persona *crea=new Scegli_persona(this,itemsTrovati);
@@ -827,14 +954,21 @@ void FinestraGrafica::Find_item_out(void)
         QStringList numbers = testo.split(QRegularExpression("\\D+"), Qt::SkipEmptyParts);
 
         // ?? PROTEZIONE ANTICRASH: Verifichiamo che la stringa contenesse effettivamente dei numeri estratti
-        if (numbers.size() < 2)
+        if ((numbers.size() < 2) ||(numbers.isEmpty()))
         {
-            dialog_chiedi2("Errore", "Formato dei codici non valido nella riga selezionata!");
+            dialog_chiedi2(tr("Errore"), tr("Formato dei codici non valido nella riga selezionata!"));
             return;
         }
 
         int codiceUnivocoTrovato=numbers[0].toInt();
-        QString codiceAnaTrovato=numbers.last();
+
+        // 2. Recuperiamo la persona dal database per leggere in modo CERTO il suo Codice_ana principale
+        GestDbase::Persona personaTrovata = imp_dbase->get_persona(QString::number(codiceUnivocoTrovato));
+
+        // Determiniamo il codice dell'albero di appartenenza della persona
+        QString codiceAnaTrovato = QString::number(personaTrovata.m_codiceana);
+
+//        QString codiceAnaTrovato=numbers.last();
 
         QTabWidget* tabWidget = nullptr;
         QWidget *topLevel = this->topLevelWidget();
@@ -845,13 +979,13 @@ void FinestraGrafica::Find_item_out(void)
 
         if (!tabWidget)
         {
-            dialog_chiedi2("Errore","Impossibile trovare il contenitore delle schede.");
+            dialog_chiedi2(tr("Errore"),tr("Impossibile trovare il contenitore delle schede."));
             return;
         }
 
         FinestraGrafica* finestraTarget = nullptr;
 
-        // 3. Verifica se il Tab con quel codiceAna è già aperto nel TabWidget
+        // 3. Verifica se il Tab con quel codiceAna ï¿½ giï¿½ aperto nel TabWidget
         for (int i = 0; i < tabWidget->count(); ++i)
         {
             FinestraGrafica *f = qobject_cast<FinestraGrafica*>(tabWidget->widget(i));
@@ -863,14 +997,14 @@ void FinestraGrafica::Find_item_out(void)
             }
         }
 
-        // 4. Se il Tab non è aperto, lo creiamo dinamicamente
+        // 4. Se il Tab non ï¿½ aperto, lo creiamo dinamicamente
         if (!finestraTarget)
         {
             QStringList nomi = imp_dbase->get_anagrafica(codiceAnaTrovato, 0);
-            QString titoloTab = "Albero collaterale: " + nomi.value(2) + " " + nomi.value(1);
+            QString titoloTab = tr("Albero collaterale: ") + nomi.value(2) + " " + nomi.value(1);
 
             if (nomi.isEmpty() || (nomi.value(1).isEmpty() && nomi.value(2).isEmpty())) {
-                titoloTab = "Albero Collaterale N. " + codiceAnaTrovato;
+                titoloTab = tr("Albero Collaterale N. ") + codiceAnaTrovato;
             }
 
             // Usiamo topLevel o tabWidget come parent per la corretta gestione memoria di Qt
@@ -884,7 +1018,7 @@ void FinestraGrafica::Find_item_out(void)
         // 5. Salto asincrono per dare il tempo alla vista di completare il caricamento geometrico dei nodi
         QTimer::singleShot(250, finestraTarget, [finestraTarget, codiceUnivocoTrovato]()
         {
-            // Verifichiamo se il codice cercato (idscena o idreale) è mappato direttamente
+            // Verifichiamo se il codice cercato (idscena o idreale) ï¿½ mappato direttamente
             if (finestraTarget->m_personaItemMap.contains(codiceUnivocoTrovato))
             {
                 PersonaItem* item = finestraTarget->m_personaItemMap.value(codiceUnivocoTrovato);
@@ -919,7 +1053,7 @@ bool FinestraGrafica::eventFilter(QObject *obj, QEvent *event)
 
         // Determiniamo la direzione dello zoom (sopra o sotto)
         int delta = wheelEvent->angleDelta().y();
-        int step = (delta > 0) ? 2 : -2; // Incrementi o decrementi fluidi di 2 unità
+        int step = (delta > 0) ? 2 : -2; // Incrementi o decrementi fluidi di 2 unitï¿½
 
         // Calcoliamo il nuovo valore dello slider restando nei limiti 0-100
         int newValue = qBound(0, ui->verticalSlider->value() + step, 100);
@@ -927,7 +1061,7 @@ bool FinestraGrafica::eventFilter(QObject *obj, QEvent *event)
         // Aggiornando lo slider, scatta automaticamente on_verticalSlider_valueChanged
         ui->verticalSlider->setValue(newValue);
 
-        return true; // L'evento è stato catturato e gestito con successo, non si propaga oltre
+        return true; // L'evento ï¿½ stato catturato e gestito con successo, non si propaga oltre
     }
 
     // 2. Controllo di sicurezza sulla tastiera (Se l'utente preme tasti mentre naviga l'albero)
@@ -953,9 +1087,30 @@ void FinestraGrafica::gestisciRichiestaSalto(int idReale)
 
     // 1. Chiediamo al database a quale albero appartiene la persona reale
     GestDbase::Persona personaReale = imp_dbase->get_persona(QString::number(idReale));
+    if (personaReale.m_codice.isEmpty())
+        return;
+
     QString codiceAnaDestinazione = QString::number(personaReale.m_codiceana);
+
+
+
+    // modifica di Gemini INIZIO
+
+    // Se stiamo cercando di tornare all'albero del partner (es. albero principale "0")
+    if (personaReale.m_partner != 0 && codiceAnaDestinazione == this->m_codiceAna)
+    {
+        GestDbase::Persona partner = imp_dbase->get_persona(QString::number(personaReale.m_partner));
+        if (!partner.m_codice.isEmpty())
+        {
+            codiceAnaDestinazione = QString::number(partner.m_codiceana);
+        }
+    }
+
+    // modifica di Gemini FINE
+
+
     // =========================================================================
-    // CASO A: IL REALE È NELLO STESSO ALBERO (Consanguinei)
+    // CASO A: IL REALE ï¿½ NELLO STESSO ALBERO (Consanguinei)
     // =========================================================================
     if (this->m_codiceAna == codiceAnaDestinazione)
     {
@@ -976,7 +1131,7 @@ void FinestraGrafica::gestisciRichiestaSalto(int idReale)
 
 
     // =========================================================================
-    // CASO B: L'ALBERO COLLATERALE È GIÀ APERTO IN UN TAB
+    // CASO B: L'ALBERO COLLATERALE ï¿½ GIï¿½ APERTO IN UN TAB
     // =========================================================================
     if (tabWidget)
     {
@@ -986,13 +1141,16 @@ void FinestraGrafica::gestisciRichiestaSalto(int idReale)
             if (finestraTab && finestraTab->m_codiceAna == codiceAnaDestinazione)
             {
                 tabWidget->setCurrentIndex(i); // Cambia scheda
+                // Stesso motivo del caso precedente: il tab potrebbe non
+                // riflettere ancora modifiche fatte dopo la sua ultima apertura.
+                finestraTab->refreshScene();
                 finestraTab->vaiAlReale(idReale); // Sposta la telecamera nella scheda bersaglio
                 return;
             }
         }
     }
     // =========================================================================
-    // CASO C: L'ALBERO COLLATERALE È CHIUSO -> CREIAMO IL NUOVO TAB
+    // CASO C: L'ALBERO COLLATERALE ï¿½ CHIUSO -> CREIAMO IL NUOVO TAB
     // =========================================================================
     QWidget* parentPerNuovaFinestra = tabWidget ? qobject_cast<QWidget*>(tabWidget) : this->parentWidget();
 
@@ -1005,16 +1163,16 @@ void FinestraGrafica::gestisciRichiestaSalto(int idReale)
         GestDbase::Persona personaPonte = imp_dbase->get_persona(codiceAnaDestinazione);
 
         // 2. Componiamo il titolo del Tab con Nome e Cognome
-        QString titoloTab = QString("Albero Collaterale: %1 %2")
-                                .arg(personaPonte.m_nome)    // Assicurati che i nomi delle variabili
-                                .arg(personaPonte.m_cognome); // m_nome e m_cognome siano corretti
+        QString titoloTab = QString(tr("Albero Collaterale: %1 %2"))
+                                .arg(personaPonte.m_nome)
+                                .arg(personaPonte.m_cognome);
 
         // Se per qualche motivo la query non trova la persona, usiamo un fallback di sicurezza
         if (personaPonte.m_nome.isEmpty() && personaPonte.m_cognome.isEmpty())
         {
-            titoloTab = "Albero Collaterale N. " + codiceAnaDestinazione;
+            titoloTab = tr("Albero Collaterale N. ") + codiceAnaDestinazione;
             // ?? Integrazione dialog_scelta2 per segnalare l'anomalia di dati
-            dialog_chiedi2("Avviso","Impossibile recuperare i dati anagrafici per la persona ponte/nIl tab verr\u00E0 creato con un nome generico.");
+            dialog_chiedi2(tr("Avviso"),tr("Impossibile recuperare i dati anagrafici per la persona ponte/nIl tab verr\u00E0 creato con un nome generico."));
         }
         int nuovoIndex = tabWidget->addTab(finestraTarget, titoloTab);
         tabWidget->setCurrentIndex(nuovoIndex); // Rende il widget visibile

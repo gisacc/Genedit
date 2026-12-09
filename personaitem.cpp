@@ -40,20 +40,26 @@ PersonaItem::PersonaItem(const GestDbase::Persona& dati, QString codiceAna, QGra
         // PROVA 1: Percorso Radice (quello che usavi)
         bool ok = m_linkIcon.load(":/links.jpg");
 
-        if (!ok) {
+        if (!ok)
+        {
             // PROVA 2: Percorso con Prefisso (spesso /images nel qrc)
             ok = m_linkIcon.load(":/images/links.jpg");
         }
 
-        if (!ok) {
+        if (!ok)
+        {
             // ERRORE CRITICO: Non troviamo l'icona in nessun posto nel QRC
-            qCritical() << "ATTENZIONE: links.jpg NON trovata nel QRC! Controlla il file risorse.";
+            qCritical() << tr("ATTENZIONE: links.jpg NON trovata nel QRC! Controlla il file risorse.");
         }
     }
 }
 
 void PersonaItem::paint(QPainter *painter, const  QStyleOptionGraphicsItem *option, QWidget *widget)
 {
+    // Rimuove i warning per i parametri non utilizzati
+    Q_UNUSED(option);
+    Q_UNUSED(widget);
+
     // 1. Configurazione Colori e Penne
     QColor coloreSfondo;
     QColor coloreTesto;
@@ -163,10 +169,10 @@ void PersonaItem::paint(QPainter *painter, const  QStyleOptionGraphicsItem *opti
             painter->drawRect(5, 5, 10, 10);
         }
     }
-    // Disegna l'icona del link nell'angolo in alto a destra se è un ghost
+    // Disegna l'icona del link nell'angolo in alto a destra se ï¿½ un ghost
     if (m_dati.m_isGhost && !m_linkIcon.isNull())
     {
-        qreal size = 16.0;    // Icona leggermente più piccola per eleganza
+        qreal size = 16.0;    // Icona leggermente piï¿½ piccola per eleganza
         qreal margin = 5.0;
         QRectF r = rect();
 
@@ -177,7 +183,7 @@ void PersonaItem::paint(QPainter *painter, const  QStyleOptionGraphicsItem *opti
 
         QRectF iconArea(startX, startY, size, size);
 
-        // painter->setRenderHint(QPainter::SmoothPixmapTransform); // Migliora la qualità
+        // painter->setRenderHint(QPainter::SmoothPixmapTransform); // Migliora la qualitï¿½
         painter->drawPixmap(iconArea, m_linkIcon, m_linkIcon.rect());
     }
 }
@@ -205,35 +211,43 @@ void PersonaItem::contextMenuEvent(QGraphicsSceneContextMenuEvent *event)   // q
             });
         }
 
-        // \u00E0 à \u00E8 è  \u00E9 é  \u00EC  ì  \u00F2 ò   \u00F9 ù
-        // \u00C0 à \u00C8 è  \u00C9 é  \u00CC  ì  \u00D2 ò   \u00D9 ù    maiuscole
+        // \u00E0 ï¿½ \u00E8 ï¿½  \u00E9 ï¿½  \u00EC  ï¿½  \u00F2 ï¿½   \u00F9 ï¿½
+        // \u00C0 ï¿½ \u00C8 ï¿½  \u00C9 ï¿½  \u00CC  ï¿½  \u00D2 ï¿½   \u00D9 ï¿½    maiuscole
 
-        QAction *pInsertProgAction = menu.addAction("Inserisci persona");
-        pInsertProgAction->setStatusTip("Inserisci una persona non presente nel database");
-        QAction *pEditAction = menu.addAction("Visualizza/correggi persona");
-        pEditAction->setStatusTip("Visualizza o correggi una persona");
+        QAction *pInsertProgAction = menu.addAction(tr("Inserisci persona"));
+        pInsertProgAction->setStatusTip(tr("Inserisci una persona non presente nel database"));
+        QAction *pEditAction = menu.addAction(tr("Visualizza/correggi persona"));
+        pEditAction->setStatusTip(tr("Visualizza o correggi una persona"));
         QMenu   *submenuPartner = menu.addMenu("Partner:");
-        QAction *pAdd_Con_Action = submenuPartner->addAction("Aggiungi come partner una nuova persona");
-        pAdd_Con_Action->setStatusTip("Aggiungi come partner una nuova persona, non presente nel database");
-        QAction *pAdd_Con_Action3 = submenuPartner->addAction("Aggiungi come partner una persona presente nel DB");
-        pAdd_Con_Action3->setStatusTip("Aggiungi come partner una persona gi\u00E0 presente nel database");
+        QAction *pAdd_Con_Action = submenuPartner->addAction(tr("Aggiungi come partner una nuova persona"));
+        pAdd_Con_Action->setStatusTip(tr("Aggiungi come partner una nuova persona, non presente nel database"));
+        QAction *pAdd_Con_Action3 = submenuPartner->addAction(tr("Aggiungi come partner una persona presente nel DB"));
+        pAdd_Con_Action3->setStatusTip(tr("Aggiungi come partner una persona gi\u00E0 presente nel database"));
+        // Voce dedicata alla correzione di un aggancio errato (es. omonimo
+        // sbagliato scelto per errore con "Aggiungi come partner una
+        // persona presente nel DB", o importato da GEDCOM): sostituisce il
+        // partner con quello giusto e aggiorna anche gli eventuali figli
+        // attribuiti per errore a questa coppia.
+        QAction *pFixPartnerAction = submenuPartner->addAction(tr("Correggi partner sposato per errore (omonimo sbagliato)"));
+        pFixPartnerAction->setStatusTip(tr("Sostituisce QUESTA persona, se agganciata per errore come partner (es. omonimo sbagliato), con la persona corretta gi\u00E0 presente nel database: aggiorna il matrimonio e gli eventuali figli"));
 //        QAction *pAdd_Con_Action2 = submenuPartner->addAction("Sostituisci partner con persona presente nel DB");
 //        pAdd_Con_Action2->setStatusTip("Se il partner non \u00E8 corretto, sostituiscilo con una persona gi\u00E0 presente nel database");
-        QAction *pAdd_Fig_Action = menu.addAction("Aggiungi figlio/a");
-        pAdd_Fig_Action->setStatusTip("Aggiungi un figlio o una figlia");
-        QAction *pChoose_Pad_Action = menu.addAction("Scegli/modifica genitori");
-        pChoose_Pad_Action->setStatusTip("Scegli o modifica i genitori (i nuovi genitori devono essere gi\u00E0 presenti nel database");
-        QAction *pAdd_Del_Action = menu.addAction("Cancella persona");
-        pAdd_Del_Action->setStatusTip("Cancella completamente una persona dal database");
-        QAction *pAdd_Gencoll_Action = menu.addAction("Accedi ad albero genealogico collaterale");
-        pAdd_Gencoll_Action->setStatusTip("Accedi ad un albero collaterale, in cui ci sono i parenti della persona selezionata non facenti parte di questo albero");
+        QAction *pAdd_Fig_Action = menu.addAction(tr("Aggiungi figlio/a"));
+        pAdd_Fig_Action->setStatusTip(tr("Aggiungi un figlio o una figlia"));
+        QAction *pChoose_Pad_Action = menu.addAction(tr("Scegli/modifica genitori"));
+        pChoose_Pad_Action->setStatusTip(tr("Scegli o modifica i genitori (i nuovi genitori devono essere gi\u00E0 presenti nel database"));
+        QAction *pAdd_Del_Action = menu.addAction(tr("Cancella persona"));
+        pAdd_Del_Action->setStatusTip(tr("Cancella completamente una persona dal database"));
+        QAction *pAdd_Gencoll_Action = menu.addAction(tr("Accedi ad albero genealogico collaterale"));
+        pAdd_Gencoll_Action->setStatusTip(tr("Accedi ad un albero collaterale, in cui ci sono i parenti della persona selezionata non facenti parte di questo albero"));
         QAction *selectedAction = menu.exec(QCursor::pos());                    // Parte fondamentale: esegue il menu in modo bloccante e lo posiziona
                                                                                 // nella posizione corrente globale del cursore. Restituisce l'azione
-                                                                                // che è stata cliccata, oppure nullptr se il menu viene chiuso senza
+                                                                                // che ï¿½ stata cliccata, oppure nullptr se il menu viene chiuso senza
                                                                                 // selezionare nulla
 
         // Pulizia finale della barra di stato dopo la chiusura del menu
-        if (mainWin) {
+        if (mainWin)
+        {
             mainWin->statusBar()->clearMessage();
         }
         // 4. Gestisci l'azione selezionata
@@ -256,6 +270,10 @@ void PersonaItem::contextMenuEvent(QGraphicsSceneContextMenuEvent *event)   // q
         else if (selectedAction == pAdd_Con_Action3)
         {
             emit selPartner(m_dati);
+        }
+        else if (selectedAction == pFixPartnerAction)
+        {
+            emit correggiPartner(m_dati);
         }
         else if (selectedAction == pAdd_Fig_Action)
         {
@@ -305,7 +323,7 @@ void PersonaItem::mousePressEvent(QGraphicsSceneMouseEvent *event)
         qreal startX = r.left() + margin;
         qreal startY = r.bottom() - size - margin;
         QRectF clickArea(startX, startY, size, size);
-        // Se il click è nell'area dell'icona, teletrasportiamo!
+        // Se il click ï¿½ nell'area dell'icona, teletrasportiamo!
         if (clickArea.contains(event->pos()))
         {
             int idReale = m_dati.m_idscena - 1000000;
@@ -314,6 +332,44 @@ void PersonaItem::mousePressEvent(QGraphicsSceneMouseEvent *event)
             return;
         }
     }
+
+    // Nuovo codice inserito da Gemini: inizio
+
+    // 2. Gestione click sul QUADRATINO BLU (o Freccia Collaterale)
+    if (!m_dati.m_isGhost && m_dati.m_collaterale != 0)
+    {
+        if (m_dati.m_collaterale == codice_ana.toInt())
+        {
+            // Area del quadratino blu: drawRect(5, 5, 10, 10)
+            // Estendiamo leggermente l'area di click (es. 0, 0, 20, 20) per facilitare il click del mouse
+            QRectF areaQuadratinoBlu(0, 0, 20, 20);
+
+            if (areaQuadratinoBlu.contains(event->pos()))
+            {
+                emit richiestaSalto(m_dati.m_codice.toInt());
+                event->accept();
+                return;
+            }
+        }
+        else
+        {
+            // Se si clicca sulla FRECCIA dell'albero collaterale (in basso a destra)
+            qreal arrowWidth = 20.0, arrowHeight = 15.0, margin = 5.0;
+            QRectF r = rect();
+            QRectF areaFreccia(r.right() - arrowWidth - margin, r.bottom() - arrowHeight - margin, arrowWidth, arrowHeight);
+
+            if (areaFreccia.contains(event->pos()))
+            {
+                emit collateralTree(m_dati); // Apre/passa all'albero collaterale
+                event->accept();
+                return;
+            }
+        }
+    }
+
+    // Nuovo codice inserito da Gemini: Fine
+
+
     // Altrimenti, propaghiamo l'evento (selezione, etc.)
     QGraphicsObject::mousePressEvent(event);
 }
